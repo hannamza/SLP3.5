@@ -54,9 +54,7 @@ public:
 	UINT m_nNum;
 
 	//20240527 GBM start - 편집 처리를 스레드로 전환하기 위한 변수
-	HANDLE  m_hThreadHandle;
 	BOOL m_bThreadSucceeded;
-	CProgressBarDlg* m_pProgressBarDlg;
 	//20240527 GBM end
 
 	afx_msg void OnBnClickedBtnAdd();

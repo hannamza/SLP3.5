@@ -79,8 +79,6 @@ protected:  // 컨트롤 모음이 포함된 멤버입니다.
 
 	//20250825 GBM start - 도움말 기능
 public:
-	CProgressBarDlg*		m_pProgressBarDlg;
-	HANDLE					m_hThreadHandle;
 	BOOL					m_bThreadSucceeded;
 	BOOL					m_bShowHelpMsg;
 	void SetHelpMsgFunc(BOOL bEnable);

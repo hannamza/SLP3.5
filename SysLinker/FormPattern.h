@@ -62,9 +62,7 @@ public:
 	CString m_strPatternCode;
 	UINT m_uPatternID;
 
-	HANDLE m_hThreadHandle;
 	BOOL m_bThreadSucceeded;
-	CProgressBarDlg* m_pProgressBarDlg;
 	std::vector<CDataLinked*> m_dataLinkedVec;
 
 	afx_msg void OnBnClickedBtnAdd();

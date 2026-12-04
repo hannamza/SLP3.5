@@ -24,7 +24,11 @@ public:
 
 // 대화 상자 데이터입니다.
 #ifdef AFX_DESIGN_TIME
+#ifndef ENGLISH_MODE
 	enum { IDD = IDD_PUMPEDIT_PANE };
+#else
+	enum { IDD = IDD_PUMPEDIT_PANE_EN };
+#endif
 #endif
 
 

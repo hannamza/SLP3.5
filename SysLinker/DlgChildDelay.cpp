@@ -41,7 +41,7 @@ BOOL CDlgChildDelay::CreateDlg(CWnd * pParent)
 #ifndef ENGLISH_MODE
 	return Create(IDD_DIALOG_DELAY, pParent);
 #else
-	return Create(IDD_DIALOG_DELAY, pParent);
+	return Create(IDD_DIALOG_DELAY_EN, pParent);
 #endif
 }
 
@@ -241,4 +241,19 @@ void CDlgChildDelay::OnBnClickedButtonDel()
 
 	// 부모 창을 거쳐 트리에서 삭제
 	m_pParent->SendMessage(UWM_DELAYFORM_DEL_GROUP, NULL, NULL);
+}
+
+
+BOOL CDlgChildDelay::PreTranslateMessage(MSG* pMsg)
+{
+	// TODO: 여기에 특수화된 코드를 추가 및/또는 기본 클래스를 호출합니다.
+	if (pMsg->message == WM_KEYDOWN)
+	{
+		if ((pMsg->wParam == VK_RETURN) || (pMsg->wParam == VK_ESCAPE))
+		{
+			return TRUE;
+		}
+	}
+
+	return CDialogEx::PreTranslateMessage(pMsg);
 }

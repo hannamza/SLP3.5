@@ -88,8 +88,6 @@ UINT ThreadCloseProject(LPVOID pParam)
 	if (!bRet)
 		theApp.m_bThreadSucceeded = FALSE;
 
-	theApp.m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(theApp.m_hThreadHandle);
 	return 0;
 }
 
@@ -141,8 +139,6 @@ UINT ThreadGetDefaultEquipmentDefinition(LPVOID pParam)
 		Log::Trace("%s", CCommonFunc::WCharToChar(strMsg.GetBuffer(0)));	
 	}
 	
-	theApp.m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(theApp.m_hThreadHandle);
 	//20240822 GBM end
 
 	return 0;
@@ -160,8 +156,6 @@ UINT ThreadCreateNewProject(LPVOID pParam)
 #endif
 		theApp.CloseProject();
 		theApp.m_bThreadSucceeded = FALSE;
-		theApp.m_pProgressBarDlg->PostMessage(WM_CLOSE);
-		SetEvent(theApp.m_hThreadHandle);
 		return 0;
 	}
 
@@ -189,8 +183,6 @@ UINT ThreadCreateNewProject(LPVOID pParam)
 		theApp.m_bThreadSucceeded = FALSE;
 	}
 
-	theApp.m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(theApp.m_hThreadHandle);
 	return 0;
 }
 
@@ -205,8 +197,6 @@ UINT ThreadOpenProjectDatabase(LPVOID pParam)
 		GF_AddLog(L"Failed to open the project database.");
 #endif
 		theApp.m_bThreadSucceeded = FALSE;
-		theApp.m_pProgressBarDlg->PostMessage(WM_CLOSE);
-		SetEvent(theApp.m_hThreadHandle);
 		return 0;
 	}
 
@@ -222,8 +212,6 @@ UINT ThreadOpenProjectDatabase(LPVOID pParam)
 
 	theApp.m_pFasSysData->SetProjectOpened(TRUE);
 
-	theApp.m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(theApp.m_hThreadHandle);
 
 	return 0;
 }
@@ -1611,7 +1599,6 @@ void CSysLinkerApp::OnHomeProjectClose()
 
 	//20240527 GBM start - 스레드로 전환
 #if 1
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 	m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 	CString strMsg = _T("프로젝트를 닫는 중입니다. 잠시 기다려 주세요.");
@@ -1619,16 +1606,10 @@ void CSysLinkerApp::OnHomeProjectClose()
 	CString strMsg = _T("Closing the project. Wait for a moment.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
-	CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadCloseProject, this);
-	dlg.DoModal();
-
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
-	}
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadCloseProject, this))
+		return;
 
 	if (m_bThreadSucceeded)
 	{
@@ -1649,7 +1630,6 @@ void CSysLinkerApp::OnHomeProjectClose()
 		Log::Trace("Failed to close the project.");
 	}
 
-	m_pProgressBarDlg = nullptr;
 
 	CString strName = _T("");
 	AfxGetMainWnd()->SetWindowTextW(strName);
@@ -1683,7 +1663,6 @@ void CSysLinkerApp::OnHomeProjectNew()
 
 		//20240527 GBM start - 스레드로 전환
 #if 1
-		m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 		m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 		CString strMsg = _T("프로젝트를 닫는 중입니다. 잠시 기다려 주세요.");
@@ -1691,16 +1670,10 @@ void CSysLinkerApp::OnHomeProjectNew()
 		CString strMsg = _T("Closing the project. Wait for a moment.");
 #endif
 		CProgressBarDlg dlg(strMsg);
-		m_pProgressBarDlg = &dlg;
 
-		CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadCloseProject, this);
-		dlg.DoModal();
-
-		DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-		if (dw != WAIT_OBJECT_0)
-		{
-			Log::Trace("스레드 대기 실패! dw : %d", dw);
-		}
+		// The progress dialog waits for the worker before returning to this handler.
+		if (!dlg.RunWorker(ThreadCloseProject, this))
+			return;
 
 		if (m_bThreadSucceeded)
 		{
@@ -1721,7 +1694,6 @@ void CSysLinkerApp::OnHomeProjectNew()
 			Log::Trace("Failed to close the project.");
 		}
 
-		m_pProgressBarDlg = nullptr;
 
 		CString strName = _T("");
 		AfxGetMainWnd()->SetWindowTextW(strName);
@@ -1738,7 +1710,6 @@ void CSysLinkerApp::OnHomeProjectNew()
 	}
 
 	//20240527 GBM start - 스레드로 전환
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 	m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 	CString strMsg = _T("기본 설비 정의를 로드 중입니다. 잠시 기다려 주세요.");
@@ -1746,16 +1717,10 @@ void CSysLinkerApp::OnHomeProjectNew()
 	CString strMsg = _T("Loading the default equipment definition. Wait for a moment.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
-	CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadGetDefaultEquipmentDefinition, this);
-	dlg.DoModal();
-
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
-	}
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadGetDefaultEquipmentDefinition, this))
+		return;
 
 	if (m_bThreadSucceeded)
 	{
@@ -1767,7 +1732,6 @@ void CSysLinkerApp::OnHomeProjectNew()
 		Log::Trace("Loading of the default equipment definition was successful.");
 	}
 
-	m_pProgressBarDlg = nullptr;
 	//20240527 GBM end
 
 	CPropSheetNewProject psNewProject(L"New Project");
@@ -1821,7 +1785,6 @@ void CSysLinkerApp::OnHomeProjectNew()
 
 	//20240523 GBM start - 아래 행정을 스레드로 대체
 #if 1
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 	m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 	strMsg = _T("        새 프로젝트를 생성 중입니다. 잠시 기다려 주세요.");
@@ -1829,16 +1792,10 @@ void CSysLinkerApp::OnHomeProjectNew()
 	strMsg = _T("        Creating a new project. Wait for a moment.");
 #endif
 	CProgressBarDlg dlg2(strMsg);
-	m_pProgressBarDlg = &dlg2;
 
-	CWinThread* pThread2 = AfxBeginThread((AFX_THREADPROC)ThreadCreateNewProject, this);
-	dlg2.DoModal();
-
-	DWORD dw2 = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw2 != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
-	}
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg2.RunWorker(ThreadCreateNewProject, this))
+		return;
 
 	if (m_bThreadSucceeded)
 	{
@@ -1939,9 +1896,11 @@ void CSysLinkerApp::OnHomeProjectNew()
 #endif
 	//20240523 GBM end
 
-	//20250804 GBM start - 도움말 파일 로드 : 프로그램 실행 시 최초 한번 실행
+	//20250804 GBM start - 도움말 파일 로드 : 프로그램 실행 시 최초 한번 실행 -> 20261127 GBM - 영문판은 도움말 기능을 사용하지 않음 (표종완 과장 의견)
+#ifndef ENGLISH_MODE
 	CMainFrame* pFrame = (CMainFrame*)AfxGetMainWnd();
 	pFrame->GetHelpMessage();
+#endif
 	//20250804 GBM end
 }
 
@@ -1961,7 +1920,6 @@ void CSysLinkerApp::OnHomeProjectOpen()
 
 		//20240527 GBM start - 스레드로 전환
 #if 1
-		m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 		m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 		CString strMsg = _T("프로젝트를 닫는 중입니다. 잠시 기다려 주세요.");
@@ -1969,16 +1927,10 @@ void CSysLinkerApp::OnHomeProjectOpen()
 		CString strMsg = _T("Closing the project. Wait for a moment.");
 #endif
 		CProgressBarDlg dlg(strMsg);
-		m_pProgressBarDlg = &dlg;
 
-		CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadCloseProject, this);
-		dlg.DoModal();
-
-		DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-		if (dw != WAIT_OBJECT_0)
-		{
-			Log::Trace("스레드 대기 실패! dw : %d", dw);
-		}
+		// The progress dialog waits for the worker before returning to this handler.
+		if (!dlg.RunWorker(ThreadCloseProject, this))
+			return;
 
 		if (m_bThreadSucceeded)
 		{
@@ -1999,7 +1951,6 @@ void CSysLinkerApp::OnHomeProjectOpen()
 			Log::Trace("Failed to close the project.");
 		}
 
-		m_pProgressBarDlg = nullptr;
 
 		CString strName = _T("");
 		AfxGetMainWnd()->SetWindowTextW(strName);
@@ -2059,7 +2010,6 @@ void CSysLinkerApp::OnHomeProjectOpen()
 #endif
 			//20240527 GBM start - 스레드로 전환
 #if 1
-			m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 			m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 			CString strMsg = _T("프로젝트를 닫는 중입니다. 잠시 기다려 주세요.");
@@ -2067,16 +2017,10 @@ void CSysLinkerApp::OnHomeProjectOpen()
 			CString strMsg = _T("Closing the project. Wait for a moment.");
 #endif
 			CProgressBarDlg dlg(strMsg);
-			m_pProgressBarDlg = &dlg;
 
-			CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadCloseProject, this);
-			dlg.DoModal();
-
-			DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-			if (dw != WAIT_OBJECT_0)
-			{
-				Log::Trace("스레드 대기 실패! dw : %d", dw);
-			}
+			// The progress dialog waits for the worker before returning to this handler.
+			if (!dlg.RunWorker(ThreadCloseProject, this))
+				return;
 
 			if (m_bThreadSucceeded)
 			{
@@ -2097,7 +2041,6 @@ void CSysLinkerApp::OnHomeProjectOpen()
 				Log::Trace("Failed to close the project.");
 			}
 
-			m_pProgressBarDlg = nullptr;
 
 			CString strName = _T("");
 			AfxGetMainWnd()->SetWindowTextW(strName);
@@ -2165,9 +2108,11 @@ void CSysLinkerApp::OnHomeProjectOpen()
 		dlg.DoModal();
 	}
 
-	//20250804 GBM start - 도움말 파일 로드 : 프로그램 실행 시 최초 한번 실행
+	//20250804 GBM start - 도움말 파일 로드 : 프로그램 실행 시 최초 한번 실행 -> 20261127 GBM - 영문판은 도움말 기능을 사용하지 않음 (표종완 과장 의견)
+#ifndef ENGLISH_MODE
 	CMainFrame* pFrame = (CMainFrame*)AfxGetMainWnd();
 	pFrame->GetHelpMessage();
+#endif
 	//20250804 GBM end
 }
 
@@ -4331,7 +4276,6 @@ int CSysLinkerApp::OpenProject(CString strPrjName, CString strPrjFullPath, DWORD
 
 	//20240523 GBM start - 프로젝트 로드 시 가장 시간이 많이 걸리는 아래 행정을 스레드로 대체
 #if 1
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 	m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 	CString strMsg = _T("        프로젝트 DB를 여는 중입니다. 잠시 기다려 주세요.");
@@ -4339,16 +4283,10 @@ int CSysLinkerApp::OpenProject(CString strPrjName, CString strPrjFullPath, DWORD
 	CString strMsg = _T("        Opening the project DB. Wait for a moment.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
-	CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadOpenProjectDatabase, this);
-	dlg.DoModal();
-
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
-	}
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadOpenProjectDatabase, this))
+		return -1;
 
 	if (m_bThreadSucceeded)
 	{

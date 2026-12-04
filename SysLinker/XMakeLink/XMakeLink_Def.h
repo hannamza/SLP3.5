@@ -395,6 +395,7 @@ extern int			g_nEmptyStairIdx;
 //#define LOGIC_PRIORITY_ID				1
 #define MAINLOGIC_PRIORITYID			1
 
+#ifndef ENGLISH_MODE
 static TCHAR *g_pSzAllAlertEquip[] = {
 	L"경종",
 	L"시각",
@@ -403,18 +404,41 @@ static TCHAR *g_pSzAllAlertEquip[] = {
 	L"음성점멸",
 	nullptr
 };
+#else
+static TCHAR *g_pSzAllAlertEquip[] = {
+	L"Bell",
+	L"Strobe_Light",
+	L"V&S_Sign",
+	nullptr
+};
+#endif
 
 //20261001 GBM start - 경보류 외에 연결 건물 로직이 적용되는 대상
+#ifndef ENGLISH_MODE
 static TCHAR* g_lpSzLinkedBuildingTargetOutputType[] = {
 	L"로비폰",
 	L"유도등정지",
 	L"비상등정지"
 };
+#else
+static TCHAR* g_lpSzLinkedBuildingTargetOutputType[] = {
+	L"LP",
+	L"EXIT_Light",
+	L"EML-Off"
+};
+#endif
 
+#ifndef ENGLISH_MODE
 static TCHAR* g_pSzLinkedBuildingTargetOutputContent[] = {
 	L"로비폰",
 	L"비상등"
 };
+#else
+static TCHAR* g_pSzLinkedBuildingTargetOutputContent[] = {
+	L"Lobby_Phone",
+	L"Emergency_Light"
+};
+#endif
 
 enum {
 	NORMAL_CIRCUIT_TYPE,					// 일반 회로 

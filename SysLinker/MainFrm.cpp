@@ -56,8 +56,6 @@ UINT ThreadMakeLinkData(LPVOID pParam)
 		pMain->m_bThreadSucceeded = FALSE;
 	}
 
-	pMain->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(pMain->m_hThreadHandle);
 
 	return 0;
 }
@@ -85,8 +83,6 @@ UINT ThreadMakeConstructorTable(LPVOID pParam)
 		pMain->m_bThreadSucceeded = FALSE;
 	}
 
-	pMain->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(pMain->m_hThreadHandle);
 
 	return 0;
 }
@@ -142,8 +138,6 @@ UINT ThreadGetHelpMessageList(LPVOID pParam)
 		Log::Trace("%s", CCommonFunc::WCharToChar(strMsg.GetBuffer(0)));
 	}
 
-	pMain->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(pMain->m_hThreadHandle);
 
 	return 0;
 }
@@ -227,7 +221,6 @@ CMainFrame::CMainFrame()
 	theApp.m_nAppLook = theApp.GetInt(_T("ApplicationLook"), ID_VIEW_APPLOOK_OFF_2007_BLUE);
 	m_pRefFasSysData = nullptr;
 	m_pDlgErrorCheck = nullptr;
-	m_pProgressBarDlg = nullptr;
 	m_bShowHelpMsg = TRUE;
 }
 
@@ -239,11 +232,6 @@ CMainFrame::~CMainFrame()
 		m_pDlgErrorCheck = nullptr;
 	}
 
-	if (m_pProgressBarDlg)
-	{
-		delete m_pProgressBarDlg;
-		m_pProgressBarDlg = nullptr;
-	}
 }
 
 int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
@@ -1487,7 +1475,6 @@ int CMainFrame::CreateFacpLink()
 		return 0;
 	}
 
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 	m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 	CString strMsg = _T("ROM 파일을 생성 중입니다. 잠시 기다려 주세요.");
@@ -1495,18 +1482,11 @@ int CMainFrame::CreateFacpLink()
 	CString strMsg = _T("Creating ROM file. Please wait a moment.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
-	CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadMakeLinkData, this);
-	dlg.DoModal();
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadMakeLinkData, this))
+		return -1;
 
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw: %d", dw);
-	}
-
-	m_pProgressBarDlg = nullptr;
 
 	if (m_bThreadSucceeded)
 	{
@@ -1675,7 +1655,6 @@ int CMainFrame::CreateFacpLink()
 	}
 
 	//
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 	m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 	strMsg = _T("연동표 파일을 생성 중입니다. 잠시 기다려 주세요.");
@@ -1683,19 +1662,12 @@ int CMainFrame::CreateFacpLink()
 	strMsg = _T("An interlock output table is being created. Please wait a moment.");
 #endif
 	CProgressBarDlg dlg2(strMsg);
-	m_pProgressBarDlg = &dlg2;
 
-	CWinThread* pThread2 = AfxBeginThread((AFX_THREADPROC)ThreadMakeConstructorTable, this);
-	dlg2.DoModal();
-
-	dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw: %d", dw);
-	}
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg2.RunWorker(ThreadMakeConstructorTable, this))
+		return -1;
 	//
 
-	m_pProgressBarDlg = nullptr;
 
 	if (m_bThreadSucceeded)
 	{
@@ -1816,7 +1788,6 @@ void CMainFrame::GetHelpMessage()
 	if (CHelpMsgManager::Instance()->GetMessageInfoLoaded())
 		return;
 
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 	m_bThreadSucceeded = FALSE;
 
 #ifndef ENGLISH_MODE
@@ -1825,16 +1796,10 @@ void CMainFrame::GetHelpMessage()
 	CString strMsg = _T("Loading help message list. Wait for a moment.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
-	CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadGetHelpMessageList, this);
-	dlg.DoModal();
-
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
-	}
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadGetHelpMessageList, this))
+		return;
 
 	if (m_bThreadSucceeded)
 	{
@@ -1846,7 +1811,6 @@ void CMainFrame::GetHelpMessage()
 		Log::Trace("Loading of the help message list was successful.");
 	}
 
-	m_pProgressBarDlg = nullptr;
 }
 
 LRESULT CMainFrame::OnLogicEditCompleteMessage(WPARAM wParam, LPARAM lParam)

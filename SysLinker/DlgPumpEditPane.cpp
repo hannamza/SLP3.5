@@ -24,6 +24,7 @@
 
 IMPLEMENT_DYNAMIC(CDlgPumpEditPane, CDialogEx)
 
+#ifndef ENGLISH_MODE
 CDlgPumpEditPane::CDlgPumpEditPane(CWnd* pParent /*=NULL*/)
 	: CDialogEx(IDD_PUMPEDIT_PANE, pParent)
 	,m_strTypeName(_T(""))
@@ -40,6 +41,24 @@ CDlgPumpEditPane::CDlgPumpEditPane(CWnd* pParent /*=NULL*/)
 	m_pMainForm = nullptr;
 	m_pPtrRefPumpTemplete = nullptr;
 }
+#else
+CDlgPumpEditPane::CDlgPumpEditPane(CWnd* pParent /*=NULL*/)
+	: CDialogEx(IDD_PUMPEDIT_PANE_EN, pParent)
+	, m_strTypeName(_T(""))
+	, m_strLcdMsg(_T(""))
+{
+	m_pCustomListCtrl = nullptr;
+	m_bPumpTypeDragging = FALSE;
+	m_pPumpTypeDragImage = nullptr;
+	m_nPumpTypeDragItem = -1;
+	m_pRefFasSysData = nullptr;
+	m_pPtrRefPumpTypeList = nullptr;
+	m_bModified = FALSE;
+	m_pCurFacpData = nullptr;
+	m_pMainForm = nullptr;
+	m_pPtrRefPumpTemplete = nullptr;
+}
+#endif
 
 CDlgPumpEditPane::~CDlgPumpEditPane()
 {
@@ -635,7 +654,11 @@ void CDlgPumpEditPane::OnLvnBegindragPumptypeList(NMHDR *pNMHDR,LRESULT *pResult
 
 BOOL CDlgPumpEditPane::CreateDlg(CWnd * pParent)
 {
+#ifndef ENGLISH_MODE
 	return Create(IDD_PUMPEDIT_PANE,pParent);
+#else
+	return Create(IDD_PUMPEDIT_PANE_EN, pParent);
+#endif
 }
 
 int CDlgPumpEditPane::ResizeControl()
@@ -659,8 +682,14 @@ int CDlgPumpEditPane::ResizeControl()
 	}
 
 	if(GetDlgItem(IDC_BTN_ADDTEMPLETE)->GetSafeHwnd())
-	{
+	{		
+		//20261127 GBM start - 영문 길이에 따른 버튼 크기 조정
+#ifndef ENGLISH_MODE
 		GetDlgItem(IDC_BTN_ADDTEMPLETE)->MoveWindow(rcWnd.Width() - nBtnWidth,nFacpArea,nBtnWidth - 4,nItemHeight);
+#else
+		GetDlgItem(IDC_BTN_ADDTEMPLETE)->MoveWindow(rcWnd.Width() - nBtnWidth - 4, nFacpArea, nBtnWidth, nItemHeight);
+#endif
+		//20261127 GBM end
 	}
 
 	if(m_ctrlPumpTypeList.GetSafeHwnd())
@@ -701,8 +730,16 @@ int CDlgPumpEditPane::ResizeFacpArea(int nCx,int nCy)
 		nIdx ++;
 	}
 
-	if(GetDlgItem(IDC_BTN_INITFACP)->GetSafeHwnd())
-		GetDlgItem(IDC_BTN_INITFACP)->MoveWindow(nPaneCx + nItemWidth ,nStartTop , nItemWidth - 4,nItemHeight);
+	if (GetDlgItem(IDC_BTN_INITFACP)->GetSafeHwnd())
+	{
+		//20261127 GBM start - 영문 길이에 따른 버튼 크기 조정
+#ifndef ENGLISH_MODE
+		GetDlgItem(IDC_BTN_INITFACP)->MoveWindow(nPaneCx + nItemWidth, nStartTop, nItemWidth - 4, nItemHeight);
+#else
+		GetDlgItem(IDC_BTN_INITFACP)->MoveWindow(nPaneCx + nItemWidth - 4, nStartTop, nItemWidth, nItemHeight);
+#endif
+		//20261127 GBM end
+	}
 
 	return nTopPos + nItemHeight;
 }
@@ -1752,7 +1789,7 @@ void CDlgPumpEditPane::OnBnClickedBtnAddtemplete()
 #else
 	strMsg.Format(
 		L"If there's an existing pump assigned, would you like to overwrite it?\n"
-		L"\tIf you select Yes, the existing pump will be overwritten.\n"
+		L"If you select Yes, the existing pump will be overwritten.\n"
 		L"When you select \tNo, it will be added to the blank space."
 	);
 #endif

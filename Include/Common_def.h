@@ -395,6 +395,8 @@ static TCHAR * g_szPatternTypeString[] = {
 	_T("OUTPUT DESCRIPTION"),
 	_T("EQUIPMENT NAME"),
 	_T("UNCLASSIFIED"),
+	_T("CUSTOMED PATTERN"),
+	_T("SEARCH RESULTS"),
 	NULL
 };
 #endif

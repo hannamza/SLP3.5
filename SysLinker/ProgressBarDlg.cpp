@@ -32,8 +32,97 @@ void CProgressBarDlg::DoDataExchange(CDataExchange* pDX)
 }
 
 
+namespace
+{
+	constexpr UINT_PTR kCompletionTimer = 1;
+	constexpr UINT kCompletionPollMs = 50;
+
+	struct WorkerContext
+	{
+		AFX_THREADPROC worker;
+		LPVOID parameter;
+		HANDLE completionEvent;
+	};
+
+	UINT AFX_CDECL RunProgressWorker(LPVOID parameter)
+	{
+		const WorkerContext context = *static_cast<const WorkerContext*>(parameter);
+		const UINT result = context.worker(context.parameter);
+
+		// Signal after the worker returns, even if it finished before DoModal.
+		::SetEvent(context.completionEvent);
+		return result;
+	}
+}
+
 BEGIN_MESSAGE_MAP(CProgressBarDlg, CDialogEx)
+	ON_WM_TIMER()
+	ON_WM_CLOSE()
 END_MESSAGE_MAP()
+
+BOOL CProgressBarDlg::RunWorker(AFX_THREADPROC worker, LPVOID parameter)
+{
+	m_completionEvent = ::CreateEvent(nullptr, TRUE, FALSE, nullptr);
+	if (m_completionEvent == nullptr)
+	{
+		AfxMessageBox(_T("Could not create the worker completion event."));
+		return FALSE;
+	}
+
+	WorkerContext context = { worker, parameter, m_completionEvent };
+	if (AfxBeginThread(RunProgressWorker, &context) == nullptr)
+	{
+		::CloseHandle(m_completionEvent);
+		m_completionEvent = nullptr;
+		AfxMessageBox(_T("Could not start the worker thread."));
+		return FALSE;
+	}
+
+	const INT_PTR dialogResult = DoModal();
+
+	// If the window or timer could not start, keep the worker's parameters
+	// alive until it finishes. The normal modal path already saw completion.
+	const DWORD waitResult = dialogResult == IDOK
+		? WAIT_OBJECT_0
+		: ::WaitForSingleObject(m_completionEvent, INFINITE);
+	::CloseHandle(m_completionEvent);
+	m_completionEvent = nullptr;
+	return waitResult == WAIT_OBJECT_0;
+}
+
+void CProgressBarDlg::OnTimer(UINT_PTR timerId)
+{
+	if (m_completionEvent == nullptr || timerId != kCompletionTimer)
+	{
+		CDialogEx::OnTimer(timerId);
+		return;
+	}
+
+	if (::WaitForSingleObject(m_completionEvent, 0) == WAIT_OBJECT_0)
+	{
+		KillTimer(kCompletionTimer);
+		EndDialog(IDOK);
+	}
+}
+
+// Keep the modal window open until its worker has released the caller's data.
+void CProgressBarDlg::OnClose()
+{
+	if (m_completionEvent == nullptr)
+		CDialogEx::OnClose();
+}
+
+void CProgressBarDlg::OnCancel()
+{
+	if (m_completionEvent == nullptr)
+		CDialogEx::OnCancel();
+}
+
+void CProgressBarDlg::OnOK()
+{
+	if (m_completionEvent == nullptr)
+		CDialogEx::OnOK();
+}
 
 
 // CProgressBarDlg 메시지 처리기입니다.
@@ -47,6 +136,13 @@ BOOL CProgressBarDlg::OnInitDialog()
 	CStatic* pStatic = (CStatic*)GetDlgItem(IDC_STATIC_MESSAGE);
 	pStatic->SetWindowTextW(m_strMsg);
 	m_ctrlProgressBar.SetMarquee(TRUE, 10);
+
+	// Only RunWorker uses polling. The UI thread owns EndDialog.
+	if (m_completionEvent != nullptr && SetTimer(kCompletionTimer, kCompletionPollMs, nullptr) == 0)
+	{
+		EndDialog(-1);
+		return TRUE;
+	}
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 				  // 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.

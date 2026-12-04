@@ -74,7 +74,6 @@ CFormLoadRelayTable::CFormLoadRelayTable()
 	m_nCompareType = CMP_ADDR;		//20251218 GBM - 주소가 동일할 때를 기본 값으로 변경
 	m_pNewRelayTable = nullptr;
 	m_bStopFlag = FALSE;
-	m_pRelayThread = nullptr;
 	m_bPreview = FALSE;
 	m_bDiffMaking = FALSE;
 	m_bNewFileLoaded = FALSE;
@@ -93,7 +92,6 @@ CFormLoadRelayTable::CFormLoadRelayTable()
 	m_nCompareType = CMP_NAME;
 	m_pNewRelayTable = nullptr;
 	m_bStopFlag = FALSE;
-	m_pRelayThread = nullptr;
 	m_bPreview = FALSE;
 	m_bDiffMaking = FALSE;
 	m_bNewFileLoaded = FALSE;
@@ -361,27 +359,18 @@ void CFormLoadRelayTable::OnBnClickedBtnPreview()
 // 	}
 // 
 
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 #ifndef ENGLISH_MODE
 	CString strMsg = _T("변경 항목 미리보기를 진행하는 중입니다. 잠시 기다려 주세요.");
 #else
 	CString strMsg = _T("Previewing the changes. Please wait a moment.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
  	// Thread Start
 	m_bStopFlag = FALSE;
-	m_pRelayThread = AfxBeginThread((AFX_THREADPROC)Thread_RelayProc,
- 		(LPVOID)this);
-
-	dlg.DoModal();
-
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
-	}
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(Thread_RelayProc, this))
+		return;
 }
 
 
@@ -508,27 +497,18 @@ void CFormLoadRelayTable::OnBnClickedBtnApply()
 		CopyFile(strSrc,strTarget,FALSE);
 	}
 
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 #ifndef ENGLISH_MODE
 	CString strMsg = _T("변경 사항을 적용 중입니다. 잠시 기다려 주세요.");
 #else
 	CString strMsg = _T("Applying the changes. Please wait a moment.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 	
 	m_bDiffMaking = FALSE;
 	m_bStopFlag = FALSE;
-	m_pRelayThread = AfxBeginThread((AFX_THREADPROC)Thread_RelayProc,
-		(LPVOID)this);
-
-	dlg.DoModal();
-
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
-	}
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(Thread_RelayProc, this))
+		return;
 }
 
 
@@ -666,7 +646,7 @@ void CFormLoadRelayTable::OnBnClickedBtnStop()
 	m_bStopFlag = TRUE;
 }
 
-DWORD CFormLoadRelayTable::Thread_RelayProc(LPVOID lpData)
+UINT CFormLoadRelayTable::Thread_RelayProc(LPVOID lpData)
 {
 	CFormLoadRelayTable	*me;
 	int nRet = 0;
@@ -675,8 +655,6 @@ DWORD CFormLoadRelayTable::Thread_RelayProc(LPVOID lpData)
 	{
 		me->SendMessage(CSWM_PROGRESS_STEP, 0, 0);
 
-		me->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-		SetEvent(me->m_hThreadHandle);
 
 		return 0;
 	}
@@ -687,8 +665,6 @@ DWORD CFormLoadRelayTable::Thread_RelayProc(LPVOID lpData)
 		{
 			nRet = me->MakeDiffDataProc();
 
-			me->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-			SetEvent(me->m_hThreadHandle);
 		}
 		else
 		{	
@@ -707,8 +683,6 @@ DWORD CFormLoadRelayTable::Thread_RelayProc(LPVOID lpData)
 
 				Log::Trace("The new module file has been successfully applied and this program ends!");
 
-				me->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-				SetEvent(me->m_hThreadHandle);
 
 				theApp.RequestRestart();
 			}
@@ -721,8 +695,6 @@ DWORD CFormLoadRelayTable::Thread_RelayProc(LPVOID lpData)
 #endif
 				Log::Trace("Applying the new module file failed!");
 
-				me->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-				SetEvent(me->m_hThreadHandle);
 			}
 #else
 			nRet = me->ApplyDiffDataProc();
@@ -741,8 +713,6 @@ DWORD CFormLoadRelayTable::Thread_RelayProc(LPVOID lpData)
 	}
 	catch (...)
 	{
-		me->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-		SetEvent(me->m_hThreadHandle);
 	}
 	// 	if(nRet == 1)
 	// 		me->SendMessage(CSWM_PROGRESS_STEP, 100, PROG_RESULT_FINISH);
@@ -767,7 +737,7 @@ int CFormLoadRelayTable::MakeDiffDataProc()
 
 	int nRet = -1;
 
-	CRelayTableData * pOldTable , *pNewTable;
+	CRelayTableData * pOldTable, *pNewTable;
 	CMapSystemData * pMapNew, *pMapOld;
 
 	pOldTable = theApp.GetRelayTableData();
@@ -808,7 +778,7 @@ int CFormLoadRelayTable::MakeDiffDataProc()
 	if (m_nCompareType == CMP_NAME) // 이름이 동일 할때 중복으로 표시
 	{
 		CompareByName(pOldTable, pNewTable
-			,m_vtIntersection , m_vtOnlyOld , m_vtOnlyNew
+			, m_vtIntersection, m_vtOnlyOld, m_vtOnlyNew
 		);
 		pMapOld = &m_mapTempOldName;
 		pMapNew = &m_mapTempNewName;
@@ -822,7 +792,7 @@ int CFormLoadRelayTable::MakeDiffDataProc()
 		pMapOld = pOldTable->GetSystemData();
 		pMapNew = pNewTable->GetSystemData();
 	}
-	
+
 	m_pNewRelayTable->SendProgStep(this, PROG_RESULT_DETAIL_COMPLETE, 0, 0);
 
 	//////////////////////////////////////////////////////////////////////////
@@ -844,7 +814,7 @@ int CFormLoadRelayTable::MakeDiffDataProc()
 	// 4. 체크박스 동작 --> 입력에서 체크 해제시 , 사용하는 모든 출력은 체크 해제
 	//                     출력에서 체크 해제시 , 출력만 해제
 	// 5. 자동 생성 후 수동으로 추가한거 입력
-	
+
 	// [KHS 2020-8-14 08:09:43] 
 	// 1. 수동으로 추가된 연동 저장
 	//  1.1. 수동으로 추가된거 가져오기
@@ -881,9 +851,9 @@ int CFormLoadRelayTable::MakeDiffDataProc()
 	m_pNewRelayTable->SendProgStep(this, PROG_RESULT_DETAIL_COMPLETE, 0, 0);
 
 	if (m_pDlgOutput)
-	 	m_pDlgOutput->DisplayCompareResult(m_nCompareType
-	 		, pMapOld, pMapNew
-	 		, &m_ptrUSINGDupList
+		m_pDlgOutput->DisplayCompareResult(m_nCompareType
+			, pMapOld, pMapNew
+			, &m_ptrUSINGDupList
 			, this
 		);
 	m_pNewRelayTable->SendProgStep(this, PROG_RESULT_DETAIL_COMPLETE, 0, 0);
@@ -897,9 +867,9 @@ int CFormLoadRelayTable::MakeDiffDataProc()
 	m_pNewRelayTable->SendProgStep(this, PROG_RESULT_DETAIL_COMPLETE, 0, 0);
 	m_pNewRelayTable->SendProgStep(this, PROG_RESULT_FINISH, 0, 0);
 #ifndef ENGLISH_MODE
-	AfxMessageBox(L"미리보기를 완료했습니다.");
+	AfxMessageBox(L"미리보기를 완료했습니다.", MB_OK | MB_ICONINFORMATION);
 #else
-	AfxMessageBox(L"Preview complete.");
+	AfxMessageBox(L"Preview complete.", MB_OK | MB_ICONINFORMATION);
 #endif
 
 	return 1;
@@ -953,7 +923,7 @@ int CFormLoadRelayTable::ApplyDiffDataProc()
 	CDataEquip * pEq;
 	int nID;
 	CString strTemp;
-	for (int i = ET_INPUTTYPE; i <= ET_OUTCONTENTS; i++)
+	for (int i = ET_INPUTTYPE; i <= ET_PMPNAME; i++)
 	{
 		spManager = m_pNewRelayTable->GetEquipManager(i);
 		if (spManager == nullptr)
@@ -973,7 +943,6 @@ int CFormLoadRelayTable::ApplyDiffDataProc()
 			nID--;	//번호는 1베이스 인덱스는 0베이스
 			strTemp = pEq->GetEquipName();
 			strTemp.Remove(' ');
-			strTemp.MakeUpper();
 
 			switch (i)
 			{
@@ -997,10 +966,24 @@ int CFormLoadRelayTable::ApplyDiffDataProc()
 				sprintf_s(CNewInfo::Instance()->m_ei.outputCircuit[nID], CCommonFunc::WCharToChar(strTemp.GetBuffer(0)));
 				break;
 			}
+			case ET_PUMPTYPE:
+			{
+				sprintf_s(CNewInfo::Instance()->m_ei.pumpEquipment[nID], CCommonFunc::WCharToChar(strTemp.GetBuffer(0)));
+				break;
+			}
+			case ET_PSTYPE:
+			{
+				sprintf_s(CNewInfo::Instance()->m_ei.psEquipment[nID], CCommonFunc::WCharToChar(strTemp.GetBuffer(0)));
+				break;
+			}
+			case ET_PMPNAME:
+			{
+				sprintf_s(CNewInfo::Instance()->m_ei.pumpModule[nID], CCommonFunc::WCharToChar(strTemp.GetBuffer(0)));
+				break;
+			}
 			default:
 				break;
 			}
-
 		}
 
 	}
@@ -1313,7 +1296,11 @@ int CFormLoadRelayTable::ApplyDiffDataProc()
 	//-> ROM 파일 변환 시에는 회로 정보 (map)을 순회하면서 CNewInfo::instance()->m_gi에 값을 업데이트
 	if (!UpdateNewFacpAndUnitType(pDB))
 	{
+#ifndef ENGLISH_MODE
 		AfxMessageBox(_T("수신기/유닛 타입 DB 업데이트를 실패했습니다."));
+#else
+		AfxMessageBox(_T("Failed to update the FACP / unit type database."));
+#endif
 		return 0;
 	}
 	//20240822 GBM end
@@ -3986,9 +3973,23 @@ int CFormLoadRelayTable::InsertNewData(YAdoDatabase * pDB, CRelayTableData * pNe
 	int nCnt = 0;
 	CMapSystemData *pMap = pNewTable->GetSystemData();
 
-	strSql = L"DELETE FROM TB_RELAY_LIST ";
+	//20261201 GBM start - 기존에는 회로 테이블만 삭제해서 아래 insert문에서 기본 키 충돌 에러가 나던 문제 해결
+	// 수신기 테이블 삭제
+	strSql = L"DELETE FROM TB_FACP ";
+
+	// 유닛 테이블 삭제
+	strSql += L"DELETE FROM TB_UNIT ";
+
+	// 채널 테이블 삭제
+	strSql += L"DELETE FROM TB_CHANNEL ";
+
+	// 회로 테이블 삭제
+	strSql += L"DELETE FROM TB_RELAY_LIST ";
 	if (pDB->ExecuteSql(strSql) == FALSE)
 		return 0;
+
+	strSql.Empty();
+	//20261201 GBM end
 
 	for (it = pMap->begin(); it != pMap->end(); it++)
 	{

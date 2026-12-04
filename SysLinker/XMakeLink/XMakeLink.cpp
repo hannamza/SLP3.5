@@ -706,8 +706,13 @@ int CXMakeLink::MakeLinkList(std::vector<std::pair<DWORD,CXDataDev*>> & sortingA
 	//WriteXMakeLinkLog(L"==================== Start ======================");
 
 	//20260602 GBM start - 비상방송 설비 ID 얻기
+#ifndef ENGLISH_MODE
 	int nEBOutType = m_pRefRelayData->GetEquipIDByName(ET_OUTPUTTYPE, _T("비상방송"));
 	int nEBOutContents = m_pRefRelayData->GetEquipIDByName(ET_OUTCONTENTS, _T("비상방송"));
+#else
+	int nEBOutType = m_pRefRelayData->GetEquipIDByName(ET_OUTPUTTYPE, _T("P_Address"));
+	int nEBOutContents = m_pRefRelayData->GetEquipIDByName(ET_OUTCONTENTS, _T("Emergency_Public_Address"));
+#endif
 	//20260602 GBM end
 
 	pos = pList->GetHeadPosition();

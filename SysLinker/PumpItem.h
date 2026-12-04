@@ -25,12 +25,19 @@ enum
 	IN_PS_KEEP = 2,		// 지속 - latching
 };
 
-
+#ifndef ENGLISH_MODE
 #define SUFFIX_FAN				L"기동확인"
 #define SUFFIX_PUMP				L"기동확인"
 #define SUFFIX_POWER			L"단선확인"
 #define SUFFIX_GENERATOR		L"기동확인"
 #define SUFFIX_PS				L"PS확인"
+#else
+#define SUFFIX_FAN				L"ACTIVE CHECK"
+#define SUFFIX_PUMP				L"ACTIVE CHECK"
+#define SUFFIX_POWER			L"OPEN CHECK"
+#define SUFFIX_GENERATOR		L"ACTIVE CHECK"
+#define SUFFIX_PS				L"PS CHECK"
+#endif
 
 class CDataPump;
 class CDataPS;
@@ -44,7 +51,11 @@ public:
 
 // 대화 상자 데이터입니다.
 #ifdef AFX_DESIGN_TIME
+#ifndef ENGLISH_MODE
 	enum { IDD = IDD_PUMP_ITEM };
+#else
+	enum { IDD = IDD_PUMP_ITEM_EN };
+#endif
 #endif
 public:
 	CDataPump * GetDataPump() { return m_pPump; }

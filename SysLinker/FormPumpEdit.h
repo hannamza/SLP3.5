@@ -2,12 +2,19 @@
 #include "SplitAggregate.h"
 #include "../Common/XList/XListCtrl.h"
 
-
+#ifndef ENGLISH_MODE
 // PROJECT 내의 PUMP TYPE : ETC 내의 파일 이름 
 #define	FN_PUMPTYPE_LIST				L"pumptypelist.csv"
 #define	FN_DEFAULT_PUMPTYPE_LIST		L"DefaultPumpTypeList.csv"
 #define	FN_PUMPTEMPLETE_LIST			L"pumptemplete.csv"
 #define	FN_DEFAULT_PUMPTEMPLETE_LIST	L"Defaultpumptemplete.csv"
+#else
+// PROJECT 내의 PUMP TYPE : ETC 내의 파일 이름 
+#define	FN_PUMPTYPE_LIST				L"pumptypelist_en.csv"
+#define	FN_DEFAULT_PUMPTYPE_LIST		L"DefaultPumpTypeList_en.csv"
+#define	FN_PUMPTEMPLETE_LIST			L"pumptemplete_en.csv"
+#define	FN_DEFAULT_PUMPTEMPLETE_LIST	L"Defaultpumptemplete_en.csv"
+#endif
 // CFormPumpEdit 폼 뷰입니다.
 class CDlgPumpEditPane;
 class CDataPump;

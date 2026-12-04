@@ -295,7 +295,7 @@ int CFormPumpEdit::LoadPumpTypeList()
 			);
 #else
 			strtemp.Format(
-				L"The file 'Project\Version\ETC\%s' is missing\n"
+				L"The file 'Project\\Version\\ETC\\%s' is missing\n"
 				L"Attempting to retrieve the program's default PUMP/PS list, but the file '%s' in the Config folder is missing.\n"
 				L"Please reinstall the program or add the file '%s' in the Config folder."
 				,FN_PUMPTYPE_LIST,FN_DEFAULT_PUMPTYPE_LIST,FN_DEFAULT_PUMPTYPE_LIST
@@ -396,7 +396,7 @@ int CFormPumpEdit::LoadPumpTemplete()
 			);
 #else
 			strtemp.Format(
-				L"The file 'Project\Version\ETC\%s' is missing.\n"
+				L"The file 'Project\\Version\\ETC\\%s' is missing.\n"
 				L"Also, the program's default pump template file '%s' in the Config folder is missing.\n"
 				L"Please reinstall the program or add the file '%s' in the Config folder."
 				,FN_PUMPTEMPLETE_LIST,FN_DEFAULT_PUMPTEMPLETE_LIST,FN_DEFAULT_PUMPTEMPLETE_LIST

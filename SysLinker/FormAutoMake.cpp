@@ -904,7 +904,11 @@ int CFormAutoMake::DisplayList_XMake(HTREEITEM hItem)
 			strFloor = pLoc->GetFloorName();
 			strRoom = pLoc->GetRoomName();
 		}
+#ifndef ENGLISH_MODE
 		strType = L"출력";
+#else
+		strType = L"OUTPUT";
+#endif
 		strName = pTemp->GetOutputFullName();
 		strAddr.Format(L"%s",pTemp->GetDevAddress());
 		//WriteXMakeLinkLog(L"Input:%s-Device:%s",pDev->GetDevKey(),pTemp->GetDevKey());
@@ -932,7 +936,11 @@ int CFormAutoMake::DisplayList_XMake(HTREEITEM hItem)
 		if(pPtn == nullptr)
 			continue;
 		//WriteXMakeLinkLog(L"Input:%s-Pattern:%s",pDev->GetDevKey(),pPtn->m_strPatternName);
+#ifndef ENGLISH_MODE
 		strType = L"패턴";
+#else
+		strType = L"PATTERN";
+#endif
 		strName = pPtn->m_strPatternName;
 		strAddr.Format(L"%d",pPtn->m_nPatternID);
 		m_ctrlList.InsertItem(nIdx,strType);					//_T("종류"), LVCFMT_LEFT, 80);
@@ -966,7 +974,11 @@ int CFormAutoMake::DisplayList_XMake(HTREEITEM hItem)
 			continue;
 		strB = strBType = strStair = strFloor = strRoom = L"";
 
+#ifndef ENGLISH_MODE
 		m_ctrlList.InsertItem(nIdx,L"비상방송");					//_T("종류"), LVCFMT_LEFT, 80);
+#else
+		m_ctrlList.InsertItem(nIdx, L"P.ADDRESS");					//_T("종류"), LVCFMT_LEFT, 80);
+#endif
 		m_ctrlList.SetItemText(nIdx,1,pEm->GetEmName());//_T("출력/패턴이름"), LVCFMT_LEFT, 200);
 		m_ctrlList.SetItemText(nIdx,2,strIn);//_T("입력타입"), LVCFMT_LEFT, 150);
 		m_ctrlList.SetItemText(nIdx,3,strName);//_T("설비명"), LVCFMT_LEFT, 150);

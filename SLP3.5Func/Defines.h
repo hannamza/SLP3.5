@@ -487,14 +487,14 @@ enum {
 
 // 입력그룹 및 지연시간 설정 회로 타입 정의
 enum {
-	DET_UNKNOWN_TYPE,
-	DET_CIRCUIT,
-	DET_PATTERN,
-	DET_EB,
-	DET_PUMP,
-	DET_PS,
-	DET_CONTACT,
-	DET_DELAY
+	DET_UNKNOWN_TYPE,	// 미분류 타입, 회로가 없다는 의미
+	DET_CIRCUIT,		// 일반 회로
+	DET_PATTERN,		// 패턴
+	DET_EB,				// 비상방송
+	DET_PUMP,			// 펌프
+	DET_PS,				// 압력스위치
+	DET_CONTACT,		// 수신기 접점
+	DET_DELAY			// Delay
 }DELAY_EQUIPMENT_TYPE;
 
 // GT1 추가 입력 타입 문자열 
@@ -627,11 +627,19 @@ static const TCHAR* g_lpszEquipmentOutputType[] = {
 // }COMPANY_TYPE;
 
 // 가스, 밸브인 출력 설명이 2개 이상 중복으로 연동데이터 출력에 있으면 걸러내기 위한 기준 문자열
+#ifndef ENGLISH_MODE
 static const TCHAR * g_szRecheckOutputContent[] = {
 	_T("가스A"),
 	_T("가스B"),
 	_T("밸브")
 };
+#else
+static const TCHAR * g_szRecheckOutputContent[] = {
+	_T("Gas_A"),
+	_T("Gas_B"),
+	_T("Valve")
+};
+#endif
 
 // 웹 사용자 등급 문자열 (운영자, 사용자만 알고 의뢰자는 어떤 문자열인지 아직 모름)
 static const TCHAR* g_szUserGrade[] = {

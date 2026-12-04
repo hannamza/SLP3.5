@@ -12,6 +12,7 @@
 
 IMPLEMENT_DYNAMIC(CPumpItem, CCustomBaseItem)
 
+#ifndef ENGLISH_MODE
 CPumpItem::CPumpItem(UINT uItemID,UINT uBkID,CWnd* pParent /*=NULL*/)
 	: CCustomBaseItem(uItemID,uBkID,IDD_PUMP_ITEM, pParent)
 	,m_strPumpLcdMsg(_T(""))
@@ -26,6 +27,22 @@ CPumpItem::CPumpItem(UINT uItemID,UINT uBkID,CWnd* pParent /*=NULL*/)
 	m_pPump = nullptr;
 	m_bModified = FALSE;
 }
+#else
+CPumpItem::CPumpItem(UINT uItemID, UINT uBkID, CWnd* pParent /*=NULL*/)
+	: CCustomBaseItem(uItemID, uBkID, IDD_PUMP_ITEM_EN, pParent)
+	, m_strPumpLcdMsg(_T(""))
+	, m_strPumpFullName(_T(""))
+	, m_strPsFullName(_T("PS DATA TEST"))
+	, m_bUsePs(FALSE)
+	, m_strPrefix(_T(""))
+	, m_strTypeName(_T(""))
+{
+	m_nAssigned = PUMP_UNASSIGN;
+	m_pPSwitch = nullptr;
+	m_pPump = nullptr;
+	m_bModified = FALSE;
+}
+#endif
 
 CPumpItem::~CPumpItem()
 {

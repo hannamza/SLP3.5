@@ -133,6 +133,7 @@ void CFormDelay::OnInitialUpdate()
 	// TODO: 여기에 특수화된 코드를 추가 및/또는 기본 클래스를 호출합니다.
 	InitSplitter();
 
+#ifndef ENGLISH_MODE
 	m_ctrlRightTopInputList.InsertColumn(0, L"입력 회로 번호", LVCFMT_LEFT, 150);
 	m_ctrlRightTopInputList.InsertColumn(1, L"입력 타입", LVCFMT_LEFT, 150);
 	m_ctrlRightTopInputList.InsertColumn(2, L"설비명", LVCFMT_LEFT, 150);
@@ -148,6 +149,23 @@ void CFormDelay::OnInitialUpdate()
 	m_ctrlRightBottomOutputList.InsertColumn(5, L"출력 내용", LVCFMT_LEFT, 100);
 	m_ctrlRightBottomOutputList.InsertColumn(6, L"설비 번호", LVCFMT_LEFT, 80);	
 	m_ctrlRightBottomOutputList.SendMessage(LVM_SETEXTENDEDLISTVIEWSTYLE, 0, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES);
+#else
+	m_ctrlRightTopInputList.InsertColumn(0, L"INPUT CIRCUIT NO.", LVCFMT_LEFT, 150);
+	m_ctrlRightTopInputList.InsertColumn(1, L"INPUT TYPE", LVCFMT_LEFT, 150);
+	m_ctrlRightTopInputList.InsertColumn(2, L"EQUIPMENT NAME", LVCFMT_LEFT, 150);
+	m_ctrlRightTopInputList.InsertColumn(3, L"EQUIPMENT NO.", LVCFMT_LEFT, 80);
+	m_ctrlRightTopInputList.InsertColumn(4, L"LOCATION", LVCFMT_LEFT, 150);
+	m_ctrlRightTopInputList.SendMessage(LVM_SETEXTENDEDLISTVIEWSTYLE, 0, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES);
+
+	m_ctrlRightBottomOutputList.InsertColumn(0, L"SEQUENCE", LVCFMT_LEFT, 70);
+	m_ctrlRightBottomOutputList.InsertColumn(1, L"TYPE", LVCFMT_LEFT, 70);
+	m_ctrlRightBottomOutputList.InsertColumn(2, L"NO. (DELAY TIME)", LVCFMT_LEFT, 130);
+	m_ctrlRightBottomOutputList.InsertColumn(3, L"NAME", LVCFMT_LEFT, 300);
+	m_ctrlRightBottomOutputList.InsertColumn(4, L"OUTPUT TYPE", LVCFMT_LEFT, 100);
+	m_ctrlRightBottomOutputList.InsertColumn(5, L"OUTPUT CONTENT", LVCFMT_LEFT, 100);
+	m_ctrlRightBottomOutputList.InsertColumn(6, L"EQUIPMENT NO.", LVCFMT_LEFT, 80);
+	m_ctrlRightBottomOutputList.SendMessage(LVM_SETEXTENDEDLISTVIEWSTYLE, 0, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES);
+#endif
 
 	if (AfxGetMainWnd())
 	{
@@ -785,6 +803,10 @@ LRESULT CFormDelay::OnDelGroup(WPARAM wp, LPARAM lp)
 	// 그룹 상세 정보 초기화
 	m_pDlgLeftBottomDelayInfo->SetGroupInfo(0);
 
+	// 입/출력 리스트 초기화
+	m_ctrlRightTopInputList.DeleteAllItems();
+	m_ctrlRightBottomOutputList.DeleteAllItems();
+
 	return 1;
 }
 
@@ -867,7 +889,7 @@ void CFormDelay::OnContextMenu(CWnd* pWnd, CPoint point)
 #ifndef ENGLISH_MODE
 		nID = IDR_POPUP_GROUP_INPUT;
 #else
-		nID = IDR_POPUP_GROUP_INPUT;
+		nID = IDR_POPUP_GROUP_INPUT_EN;
 #endif
 		m_ctrlRightTopInputList.ScreenToClient(&ptHit);
 		nIdx = m_ctrlRightTopInputList.HitTest(ptHit, nullptr);
@@ -890,7 +912,7 @@ void CFormDelay::OnContextMenu(CWnd* pWnd, CPoint point)
 #ifndef ENGLISH_MODE
 		nID = IDR_POPUP_GROUP_OUTPUT;
 #else
-		nID = IDR_POPUP_GROUP_OUTPUT;
+		nID = IDR_POPUP_GROUP_OUTPUT_EN;
 #endif
 		m_ctrlRightBottomOutputList.ScreenToClient(&ptHit);
 		nIdx = m_ctrlRightBottomOutputList.HitTest(ptHit, nullptr);

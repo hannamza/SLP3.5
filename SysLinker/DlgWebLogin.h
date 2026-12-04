@@ -28,9 +28,7 @@ public:
 	CString m_strEditEmail;
 	CString m_strEditPassword;
 
-	HANDLE m_hThreadHandle;
 	CString m_strErr;
-	CProgressBarDlg* m_pProgressBarDlg;
 
 	virtual BOOL OnInitDialog();
 

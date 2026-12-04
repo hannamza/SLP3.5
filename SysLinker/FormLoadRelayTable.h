@@ -109,7 +109,6 @@ public:
 	CString m_strPath;
 	_EM_COMP_TYPE					m_nCompareType;
 
-	CWinThread					*	m_pRelayThread;
 	HANDLE							m_hStop;
 	BOOL							m_bStopFlag;
 	CRelayTableData				*	m_pNewRelayTable;
@@ -143,8 +142,6 @@ public:
 	CList<int> m_FacpNumList;
 	BOOL CheckDuplicate(int nValue);
 	void SetButtonState();
-	CProgressBarDlg* m_pProgressBarDlg;
-	HANDLE m_hThreadHandle;
 	int UpdateNewFacpAndUnitType(YAdoDatabase * pDb);
 	//20240408 GBM end
 
@@ -162,7 +159,7 @@ public:
 	afx_msg void OnTcnSelchangeTab(NMHDR *pNMHDR, LRESULT *pResult);
 
 
-	static DWORD Thread_RelayProc(LPVOID lpData);
+	static UINT Thread_RelayProc(LPVOID lpData);
 	int MakeDiffDataProc();
 	int ApplyDiffDataProc();
 

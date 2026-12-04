@@ -19,8 +19,6 @@ UINT ThreadAddAndSaveEquip(LPVOID pParam)
 	else
 		pFE->m_bThreadSucceeded = pFE->DataSave();
 
-	pFE->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(pFE->m_hThreadHandle);
 
 	return 0;
 }
@@ -31,8 +29,6 @@ UINT ThreadDeleteEquip(LPVOID pParam)
 
 	pFE->m_bThreadSucceeded = pFE->DataDelete();
 
-	pFE->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(pFE->m_hThreadHandle);
 
 	return 0;
 }
@@ -254,7 +250,6 @@ void CFormEquip::OnBnClickedBtnSave()
 #if 1
 	UpdateData();
 	
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 	m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 	CString strMsg = _T("설비 정보를 저장 중입니다. 잠시 기다려 주세요.");
@@ -262,16 +257,10 @@ void CFormEquip::OnBnClickedBtnSave()
 	CString strMsg = _T("Saving equipment information. Wait for a moment.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
-	CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadAddAndSaveEquip, this);
-	dlg.DoModal();
-
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
-	}
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadAddAndSaveEquip, this))
+		return;
 
 	if (m_bThreadSucceeded)
 	{
@@ -325,7 +314,6 @@ void CFormEquip::OnBnClickedBtnDel()
 
 	//20240527 GBM start - 스레드로 전환
 #if 1
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 	m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 	CString strMsg = _T("설비 정보를 삭제 중입니다. 잠시 기다려 주세요.");
@@ -333,16 +321,10 @@ void CFormEquip::OnBnClickedBtnDel()
 	CString strMsg = _T("Deleting the equipment information. Wait for a moment.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
-	CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadDeleteEquip, this);
-	dlg.DoModal();
-
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
-	}
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadDeleteEquip, this))
+		return;
 
 	if (m_bThreadSucceeded)
 	{

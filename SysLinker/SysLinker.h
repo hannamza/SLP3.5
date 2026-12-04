@@ -102,8 +102,6 @@ public:
 	CDlgProgress				*		m_pDlgProg;
 
 	//20240523 GBM start - GT1 데이터 DB 및 중계기 일람표 적용 행정을 스레드로 변경하기 위한 변수 추가
-	CProgressBarDlg*	m_pProgressBarDlg;
-	HANDLE				m_hThreadHandle;
 	BOOL				m_bThreadSucceeded;
 	CString				m_strEquipmentDefinitionFile;
 	//20240523 GBM end

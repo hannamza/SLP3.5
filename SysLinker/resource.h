@@ -314,7 +314,6 @@
 #define IDB_PUMPITEM_ASSIGN             530
 #define IDB_PUMPITEM_UNASSIGN           531
 #define IDI_PUMP_DEL                    533
-#define IDD_FORMPUMPEDIT_EN             535
 #define IDD_PUMPEDIT_PANE               536
 #define IDB_CLOSE_ASSIGN                538
 #define IDB_CLOSE_UNASSIGN              539
@@ -331,6 +330,12 @@
 #define IDR_POPUP_GROUP_INPUT           553
 #define IDR_MENU3                       554
 #define IDR_POPUP_GROUP_OUTPUT          554
+#define IDD_PUMP_ITEM_EN                555
+#define IDD_PUMPEDIT_PANE_EN            556
+#define IDD_DIALOG_DELAY_EN             557
+#define IDD_DIALOG_DELAY_OUTPUT_EN      558
+#define IDR_POPUP_GROUP_INPUT_EN        560
+#define IDR_POPUP_GROUP_OUTPUT_EN       561
 #define IDC_ST_LOC                      1000
 #define IDC_ED_NAME                     1001
 #define IDC_ED_SITE                     1002
@@ -831,13 +836,14 @@
 #define ID_POPUP_MENU_DEL_OUTPU         32861
 #define ID_POPUP_MENU_DEL_INPUT         32862
 #define ID_POPUP_MENU_DEL_OUTPUT        32863
+#define G                               32864
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        555
-#define _APS_NEXT_COMMAND_VALUE         32864
+#define _APS_NEXT_RESOURCE_VALUE        562
+#define _APS_NEXT_COMMAND_VALUE         32865
 #define _APS_NEXT_CONTROL_VALUE         1258
 #define _APS_NEXT_SYMED_VALUE           371
 #endif

@@ -21,8 +21,6 @@ UINT ThreadAddAndSaveEB(LPVOID pParam)
 	else
 		pFE->m_bThreadSucceeded = pFE->DataSave();
 
-	pFE->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(pFE->m_hThreadHandle);
 
 	return 0;
 }
@@ -33,8 +31,6 @@ UINT ThreadDeleteEB(LPVOID pParam)
 
 	pFE->m_bThreadSucceeded = pFE->DataDelete();
 
-	pFE->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(pFE->m_hThreadHandle);
 
 	return 0;
 }
@@ -251,7 +247,6 @@ void CFormEmergency::OnBnClickedBtnSave()
 #if 1
 	UpdateData();	// DataAdd(), DataSave()에서 빼냄
 
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 	m_bThreadSucceeded = FALSE;
 
 #ifndef ENGLISH_MODE
@@ -261,16 +256,10 @@ void CFormEmergency::OnBnClickedBtnSave()
 #endif
 	
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
-	CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadAddAndSaveEB, this);
-	dlg.DoModal();
-
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
-	}
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadAddAndSaveEB, this))
+		return;
 
 	if (m_bThreadSucceeded)
 	{
@@ -328,7 +317,6 @@ void CFormEmergency::OnBnClickedBtnDel()
 
 	//20240527 GBM start - 스레드로 전환
 #if 1
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 	m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 	CString strMsg = _T("비상방송 정보를 삭제 중입니다. 잠시 기다려 주세요.");
@@ -336,16 +324,10 @@ void CFormEmergency::OnBnClickedBtnDel()
 	CString strMsg = _T("Deleting the public address information. Wait for a moment.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
-	CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadDeleteEB, this);
-	dlg.DoModal();
-
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
-	}
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadDeleteEB, this))
+		return;
 
 	if (m_bThreadSucceeded)
 	{

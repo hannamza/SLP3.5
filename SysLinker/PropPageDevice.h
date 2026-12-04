@@ -40,8 +40,6 @@ public:
 	int m_nListCtrlSelIndex;
 	CString m_strEditPath;
 	
-	CProgressBarDlg* m_pProgressBarDlg;	//20240523 GBM - 스레드 대기 중 프로그래스바 팝업
-	HANDLE	m_hThreadHandle;	//20240523 GBM - 스레드 대기 이벤트 핸들
 
 	afx_msg void OnBnClickedOk();
 	afx_msg void OnBnClickedCancel();

@@ -23,8 +23,18 @@ protected:
 
 	DECLARE_MESSAGE_MAP()
 public:
+	// Runs a worker while the modal dialog pumps UI messages.
+	BOOL RunWorker(AFX_THREADPROC worker, LPVOID parameter);
 	virtual BOOL OnInitDialog();
 	virtual BOOL PreTranslateMessage(MSG* pMsg);
 	CProgressCtrl m_ctrlProgressBar;
 	CString m_strMsg;
+protected:
+	afx_msg void OnTimer(UINT_PTR timerId);
+	afx_msg void OnClose();
+	void OnCancel() override;
+	void OnOK() override;
+
+private:
+	HANDLE m_completionEvent = nullptr;
 };

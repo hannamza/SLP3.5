@@ -20,8 +20,6 @@ UINT ThreadParsingModuleTable(LPVOID pParam)
 	CPropPageDevice* pPage = pTp->pPage;
 
 	pSheet->ProcessDeviceTable();
-	pPage->m_pProgressBarDlg->PostMessageW(WM_CLOSE);
-	SetEvent(pPage->m_hThreadHandle);
 
 	return 0;
 }
@@ -359,7 +357,6 @@ LRESULT CPropPageDevice::OnWizardNext()
 	//20240527 GBM start - 스레드로 변경
 #if 1
 	CPropSheetNewProject * pSheet = reinterpret_cast<CPropSheetNewProject*>(GetParent());
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 
 #ifndef ENGLISH_MODE
 	CString strMsg = _T("중계기 일람표를 로드 중입니다. 잠시 기다려 주세요.");
@@ -367,20 +364,14 @@ LRESULT CPropPageDevice::OnWizardNext()
 	CString strMsg = _T("Loading the module table. Wait for a moment.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
 	ThreadParam tp;
 	tp.pSheet = pSheet;
 	tp.pPage = this;
 
-	CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadParsingModuleTable, &tp);
-	dlg.DoModal();
-
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
-	}
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadParsingModuleTable, &tp))
+		return -1;
 
 #else
 	CPropSheetNewProject * pSheet = reinterpret_cast<CPropSheetNewProject*>(GetParent());

@@ -83,8 +83,6 @@ UINT ThreadDeletePattern(LPVOID pParam)
 #endif
 	//20240703 GBM end
 
-	pFP->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(pFP->m_hThreadHandle);
 
 	return 0;
 }
@@ -101,13 +99,12 @@ UINT ThreadDeleteLinkedCircuitFromThePattern(LPVOID pParam)
 	if (pPtn == nullptr)
 	{
 		pFP->m_bThreadSucceeded = FALSE;
-		pFP->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-		SetEvent(pFP->m_hThreadHandle);
 		return 0;
 	}
 
 	YAdoDatabase * pDB;
 	pDB = pFP->m_pRefFasSysData->GetPrjDB();
+	// Roll back every early failure before the delete is committed.
 	pDB->BeginTransaction();
 
 	for (int i = 0; i < pFP->m_dataLinkedVec.size(); i++)
@@ -116,8 +113,7 @@ UINT ThreadDeleteLinkedCircuitFromThePattern(LPVOID pParam)
 		if (plnk == nullptr)
 		{
 			pFP->m_bThreadSucceeded = FALSE;
-			pFP->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-			SetEvent(pFP->m_hThreadHandle);
+			pDB->RollbackTransaction();
 			return 0;
 		}
 
@@ -132,8 +128,7 @@ UINT ThreadDeleteLinkedCircuitFromThePattern(LPVOID pParam)
 		if (pDB->OpenQuery(strSql) == FALSE)
 		{
 			pFP->m_bThreadSucceeded = FALSE;
-			pFP->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-			SetEvent(pFP->m_hThreadHandle);
+			pDB->RollbackTransaction();
 			return 0;
 		}
 
@@ -141,8 +136,7 @@ UINT ThreadDeleteLinkedCircuitFromThePattern(LPVOID pParam)
 		if (nCnt == 0)
 		{
 			pFP->m_bThreadSucceeded = FALSE;
-			pFP->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-			SetEvent(pFP->m_hThreadHandle);
+			pDB->RollbackTransaction();
 			return 0;
 		}
 
@@ -157,8 +151,6 @@ UINT ThreadDeleteLinkedCircuitFromThePattern(LPVOID pParam)
 		{
 			pFP->m_bThreadSucceeded = FALSE;
 			pDB->RollbackTransaction();
-			pFP->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-			SetEvent(pFP->m_hThreadHandle);
 			return 0;
 		}
 	}
@@ -190,8 +182,6 @@ UINT ThreadDeleteLinkedCircuitFromThePattern(LPVOID pParam)
 				if (plnk == nullptr)
 				{
 					pFP->m_bThreadSucceeded = FALSE;
-					pFP->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-					SetEvent(pFP->m_hThreadHandle);
 					return 0;
 				}
 
@@ -204,8 +194,6 @@ UINT ThreadDeleteLinkedCircuitFromThePattern(LPVOID pParam)
 				if (!CNewExcelManager::Instance()->UpdatePatternInfo(nFacp, nUnit, nLoop, nCircuit, PATTERN_ITEM_DELETE, _T(""), pFP->m_pRefFasSysData->GetPrjName()))
 				{
 					pFP->m_bThreadSucceeded = FALSE;
-					pFP->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-					SetEvent(pFP->m_hThreadHandle);
 				}
 			}
 		}
@@ -214,8 +202,6 @@ UINT ThreadDeleteLinkedCircuitFromThePattern(LPVOID pParam)
 #endif
 	//20240703 GBM end
 
-	pFP->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(pFP->m_hThreadHandle);
 
 	return 0;
 }
@@ -247,16 +233,12 @@ UINT ThreadAddLinkedCircuitToThePattern(LPVOID pParam)
 			if (!CNewExcelManager::Instance()->UpdatePatternInfo(nFacp, nUnit, nLoop, nCircuit, PATTERN_ITEM_ADD, pPtn->GetPatternName(), pFP->m_pRefFasSysData->GetPrjName()))
 			{
 				pFP->m_bThreadSucceeded = FALSE;
-				pFP->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-				SetEvent(pFP->m_hThreadHandle);
 			}
 		}
 	}
 #endif
 	//20240703 GBM end
 
-	pFP->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(pFP->m_hThreadHandle);
 
 	return 0;
 }
@@ -280,6 +262,7 @@ CFormPattern::CFormPattern()
 	m_nManualMakeStatus = -1;
 
 	m_hResultRoot = nullptr;
+
 }
 #else
 CFormPattern::CFormPattern()
@@ -294,6 +277,9 @@ CFormPattern::CFormPattern()
 	m_pRefFasSysData = nullptr;
 	m_bAdd = FALSE;
 	m_nManualMakeStatus = -1;
+
+	m_hResultRoot = nullptr;
+
 }
 #endif
 
@@ -559,7 +545,6 @@ void CFormPattern::OnBnClickedBtnDel()
 
 	UpdateData();
 
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 	m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 	CString strMsg = _T("패턴을 삭제하는 중입니다. 잠시 기다려 주세요.");
@@ -567,18 +552,11 @@ void CFormPattern::OnBnClickedBtnDel()
 	CString strMsg = _T("Deleting the pattern. Wait for a moment.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
-	CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadDeletePattern, this);
-	dlg.DoModal();
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadDeletePattern, this))
+		return;
 
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
-	}
-
-	m_pProgressBarDlg = nullptr;
 
 	if (AfxGetMainWnd())
 		AfxGetMainWnd()->SendMessage(UWM_DKP_PATTERN_REFRESH, DATA_ALL, 0);
@@ -799,7 +777,6 @@ void CFormPattern::OnBnClickedBtnRelayDel()
 		m_dataLinkedVec.push_back(plnk);
 	}
 
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 	m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 	CString strMsg = _T("선택된 출력 회로를 패턴에서 삭제하는 중입니다.\n                       잠시 기다려 주세요.");
@@ -807,18 +784,23 @@ void CFormPattern::OnBnClickedBtnRelayDel()
 	CString strMsg = _T("Deleting the selected output circuit from the pattern.\n                        Wait for a moment.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
-	CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadDeleteLinkedCircuitFromThePattern, this);
-	dlg.DoModal();
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadDeleteLinkedCircuitFromThePattern, this))
+		return;
 
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
+	// Keep the in-memory items when the database delete fails.
+	if (!m_bThreadSucceeded)
 	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
+#ifndef ENGLISH_MODE
+		AfxMessageBox(L"선택한 출력 회로를 삭제하지 못했습니다.");
+#else
+		AfxMessageBox(L"Failed to delete the interlock output information.");
+#endif
+		return;
 	}
 
-	m_pProgressBarDlg = nullptr;
+
 
 	for (i = (int)vtSel.size() - 1; i >= 0; --i)
 	{
@@ -1396,7 +1378,6 @@ int CFormPattern::SaveDatabasePattern(ST_TREEITEM * pItem, CString strPattern, i
 	pPtn->SetPatternType(nType);
 	pPtn->SetManualMake(nManualMakeStatuse);
 
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 	m_bThreadSucceeded = FALSE;
 #ifndef ENGLISH_MODE
 	CString strMsg = _T("수정된 패턴 정보를 저장하는 중입니다. 잠시 기다려 주세요.");
@@ -1404,18 +1385,14 @@ int CFormPattern::SaveDatabasePattern(ST_TREEITEM * pItem, CString strPattern, i
 	CString strMsg = _T("Saving the edited pattern information. Wait for a moment.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
-	CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadAddLinkedCircuitToThePattern, this);
-	dlg.DoModal();
-
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadAddLinkedCircuitToThePattern, this))
 	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
+		m_pEditItem = nullptr;
+		return -1;
 	}
 
-	m_pProgressBarDlg = nullptr;
 
 	pPtn = (CDataPattern*)m_pEditItem->pData;
 	ChangeTreeItem(DATA_SAVE, pPtn->GetPatternType(), pPtn);

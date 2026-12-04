@@ -7880,20 +7880,20 @@ int CRelayTableData::InsertPrjBaseEquipDB()
 		nCnt = m_pDB->GetRecordCount();
 		if (nCnt > 0)
 		{
-			strSql.Format(L"UPDATE TB_EQUIP_MST SET EQ_NAME='%s',EQ_DESC='%s',ADD_USER='%s' "
+			strSql.Format(L"UPDATE TB_EQUIP_MST SET EQ_NAME='%s',EQ_DESC='%s',EQ_SYMBOL='%s', ADD_USER='%s' "
 				L" WHERE EQ_ID=%d AND EQ_TYPE=%d "
-				, pData->GetEquipName(), pData->GetEquipDesc(), m_strCurrentUser
+				, pData->GetEquipName(), pData->GetEquipDesc(), pData->GetFileName(), m_strCurrentUser
 				, pData->GetEquipID(), pData->GetEquipType()
 			);
 		}
 		else
 		{
 			strSql.Format(L"INSERT INTO TB_EQUIP_MST(EQ_ID,EQ_TYPE "
-				L", EQ_NAME ,EQ_DESC,ADD_USER) "
+				L", EQ_NAME ,EQ_DESC, EQ_SYMBOL, ADD_USER) "
 				L" VALUES(%d,%d "
-				L",'%s','%s','%s') "
+				L",'%s','%s','%s','%s') "
 				, pData->GetEquipID(), pData->GetEquipType()
-				, pData->GetEquipName(), pData->GetEquipDesc(), m_strCurrentUser
+				, pData->GetEquipName(), pData->GetEquipDesc(), pData->GetFileName(), m_strCurrentUser
 			);
 		}
 		m_pDB->ExecuteSql(strSql);
@@ -7915,20 +7915,20 @@ int CRelayTableData::InsertPrjBaseEquipDB()
 		nCnt = m_pDB->GetRecordCount();
 		if (nCnt > 0)
 		{
-			strSql.Format(L"UPDATE TB_EQUIP_MST SET EQ_NAME='%s',EQ_DESC='%s',ADD_USER='%s' "
+			strSql.Format(L"UPDATE TB_EQUIP_MST SET EQ_NAME='%s',EQ_DESC='%s',EQ_SYMBOL='%s',ADD_USER='%s' "
 				L" WHERE EQ_ID=%d AND EQ_TYPE=%d "
-				, pData->GetEquipName(), pData->GetEquipDesc(), m_strCurrentUser
+				, pData->GetEquipName(), pData->GetEquipDesc(), pData->GetFileName(), m_strCurrentUser
 				, pData->GetEquipID(), pData->GetEquipType()
 			);
 		}
 		else
 		{
 			strSql.Format(L"INSERT INTO TB_EQUIP_MST(EQ_ID,EQ_TYPE "
-				L", EQ_NAME ,EQ_DESC,ADD_USER) "
+				L", EQ_NAME ,EQ_DESC, EQ_SYMBOL, ADD_USER) "
 				L" VALUES(%d,%d"
-				L",'%s','%s','%s') "
+				L",'%s','%s','%s','%s') "
 				, pData->GetEquipID(), pData->GetEquipType()
-				, pData->GetEquipName(), pData->GetEquipDesc(), m_strCurrentUser
+				, pData->GetEquipName(), pData->GetEquipDesc(), pData->GetFileName(), m_strCurrentUser
 			);
 		}
 		m_pDB->ExecuteSql(strSql);
@@ -7949,20 +7949,20 @@ int CRelayTableData::InsertPrjBaseEquipDB()
 		nCnt = m_pDB->GetRecordCount();
 		if (nCnt > 0)
 		{
-			strSql.Format(L"UPDATE TB_EQUIP_MST SET EQ_NAME='%s',EQ_DESC='%s',ADD_USER='%s' "
+			strSql.Format(L"UPDATE TB_EQUIP_MST SET EQ_NAME='%s',EQ_DESC='%s',EQ_SYMBOL='%s',ADD_USER='%s' "
 				L" WHERE EQ_ID=%d AND EQ_TYPE=%d "
-				, pData->GetEquipName(), pData->GetEquipDesc(), m_strCurrentUser
+				, pData->GetEquipName(), pData->GetEquipDesc(), pData->GetFileName(), m_strCurrentUser
 				, pData->GetEquipID(), pData->GetEquipType()
 			);
 		}
 		else
 		{
 			strSql.Format(L"INSERT INTO TB_EQUIP_MST(EQ_ID,EQ_TYPE "
-				L", EQ_NAME ,EQ_DESC,ADD_USER) "
+				L", EQ_NAME ,EQ_DESC, EQ_SYMBOL, ADD_USER) "
 				L" VALUES(%d,%d"
-				L",'%s','%s','%s') "
+				L",'%s','%s','%s','%s') "
 				, pData->GetEquipID(), pData->GetEquipType()
-				, pData->GetEquipName(), pData->GetEquipDesc(), m_strCurrentUser
+				, pData->GetEquipName(), pData->GetEquipDesc(), pData->GetFileName(), m_strCurrentUser
 			);
 		}
 		m_pDB->ExecuteSql(strSql);
@@ -7984,20 +7984,20 @@ int CRelayTableData::InsertPrjBaseEquipDB()
 		nCnt = m_pDB->GetRecordCount();
 		if (nCnt > 0)
 		{
-			strSql.Format(L"UPDATE TB_EQUIP_MST SET EQ_NAME='%s',EQ_DESC='%s',ADD_USER='%s' "
+			strSql.Format(L"UPDATE TB_EQUIP_MST SET EQ_NAME='%s',EQ_DESC='%s',EQ_SYMBOL='%s',ADD_USER='%s' "
 				L" WHERE EQ_ID=%d AND EQ_TYPE=%d "
-				, pData->GetEquipName(), pData->GetEquipDesc(), m_strCurrentUser
+				, pData->GetEquipName(), pData->GetEquipDesc(), pData->GetFileName(), m_strCurrentUser
 				, pData->GetEquipID(), pData->GetEquipType()
 			);
 		}
 		else
 		{
 			strSql.Format(L"INSERT INTO TB_EQUIP_MST(EQ_ID,EQ_TYPE "
-				L", EQ_NAME ,EQ_DESC,ADD_USER) "
+				L", EQ_NAME ,EQ_DESC, EQ_SYMBOL, ADD_USER) "
 				L" VALUES(%d,%d"
-				L",'%s','%s','%s') "
+				L",'%s','%s','%s','%s') "
 				, pData->GetEquipID(), pData->GetEquipType()
-				, pData->GetEquipName(), pData->GetEquipDesc(), m_strCurrentUser
+				, pData->GetEquipName(), pData->GetEquipDesc(), pData->GetFileName(), m_strCurrentUser
 			);
 		}
 		m_pDB->ExecuteSql(strSql);
@@ -8018,20 +8018,20 @@ int CRelayTableData::InsertPrjBaseEquipDB()
 		nCnt = m_pDB->GetRecordCount();
 		if (nCnt > 0)
 		{
-			strSql.Format(L"UPDATE TB_EQUIP_MST SET EQ_NAME='%s',EQ_DESC='%s',ADD_USER='%s' "
+			strSql.Format(L"UPDATE TB_EQUIP_MST SET EQ_NAME='%s',EQ_DESC='%s',EQ_SYMBOL='%s',ADD_USER='%s' "
 				L" WHERE EQ_ID=%d AND EQ_TYPE=%d "
-				, pData->GetEquipName(), pData->GetEquipDesc(), m_strCurrentUser
+				, pData->GetEquipName(), pData->GetEquipDesc(), pData->GetFileName(), m_strCurrentUser
 				, pData->GetEquipID(), pData->GetEquipType()
 			);
 		}
 		else
 		{
 			strSql.Format(L"INSERT INTO TB_EQUIP_MST(EQ_ID,EQ_TYPE "
-				L", EQ_NAME ,EQ_DESC,ADD_USER) "
+				L", EQ_NAME, EQ_DESC, EQ_SYMBOL, ADD_USER) "
 				L" VALUES(%d,%d"
-				L",'%s','%s','%s') "
+				L",'%s','%s','%s','%s') "
 				, pData->GetEquipID(), pData->GetEquipType()
-				, pData->GetEquipName(), pData->GetEquipDesc(), m_strCurrentUser
+				, pData->GetEquipName(), pData->GetEquipDesc(), pData->GetFileName(), m_strCurrentUser
 			);
 		}
 		m_pDB->ExecuteSql(strSql);
@@ -8052,24 +8052,60 @@ int CRelayTableData::InsertPrjBaseEquipDB()
 		nCnt = m_pDB->GetRecordCount();
 		if (nCnt > 0)
 		{
-			strSql.Format(L"UPDATE TB_EQUIP_MST SET EQ_NAME='%s',EQ_DESC='%s',ADD_USER='%s' "
+			strSql.Format(L"UPDATE TB_EQUIP_MST SET EQ_NAME='%s',EQ_DESC='%s',EQ_SYMBOL='%s', ADD_USER='%s' "
 				L" WHERE EQ_ID=%d AND EQ_TYPE=%d "
-				, pData->GetEquipName(), pData->GetEquipDesc(), m_strCurrentUser
+				, pData->GetEquipName(), pData->GetEquipDesc(), pData->GetFileName(), m_strCurrentUser
 				, pData->GetEquipID(), pData->GetEquipType()
 			);
 		}
 		else
 		{
 			strSql.Format(L"INSERT INTO TB_EQUIP_MST(EQ_ID,EQ_TYPE "
-				L", EQ_NAME ,EQ_DESC,ADD_USER) "
+				L", EQ_NAME ,EQ_DESC, EQ_SYMBOL, ADD_USER) "
 				L" VALUES(%d,%d"
-				L",'%s','%s','%s') "
+				L",'%s','%s','%s','%s') "
 				, pData->GetEquipID(), pData->GetEquipType()
-				, pData->GetEquipName(), pData->GetEquipDesc(), m_strCurrentUser
+				, pData->GetEquipName(), pData->GetEquipDesc(), pData->GetFileName(), m_strCurrentUser
 			);
 		}
 		m_pDB->ExecuteSql(strSql);
 	}
+
+	//20261203 GBM start - 펌프 모듈 누락분 추가
+	pos = m_spRefPmpNameEquipManager->GetHeadPosition();
+	while (pos)
+	{
+		pData = m_spRefPmpNameEquipManager->GetNext(pos);
+		if(pData == nullptr)
+			continue;
+
+		strSql.Format(L"SELECT * FROM TB_EQUIP_MST WHERE EQ_TYPE=%d AND EQ_ID=%d"
+			, pData->GetEquipType(), pData->GetEquipID()
+		);
+		if (m_pDB->OpenQuery(strSql) == FALSE)
+			continue;
+		nCnt = m_pDB->GetRecordCount();
+		if (nCnt > 0)
+		{
+			strSql.Format(L"UPDATE TB_EQUIP_MST SET EQ_NAME='%s',EQ_DESC='%s',EQ_SYMBOL='%s', ADD_USER='%s' "
+				L" WHERE EQ_ID=%d AND EQ_TYPE=%d "
+				, pData->GetEquipName(), pData->GetEquipDesc(), pData->GetFileName(), m_strCurrentUser
+				, pData->GetEquipID(), pData->GetEquipType()
+			);
+		}
+		else
+		{
+			strSql.Format(L"INSERT INTO TB_EQUIP_MST(EQ_ID,EQ_TYPE "
+				L", EQ_NAME ,EQ_DESC, EQ_SYMBOL, ADD_USER) "
+				L" VALUES(%d,%d"
+				L",'%s','%s','%s','%s') "
+				, pData->GetEquipID(), pData->GetEquipType()
+				, pData->GetEquipName(), pData->GetEquipDesc(), pData->GetFileName(), m_strCurrentUser
+			);
+		}
+		m_pDB->ExecuteSql(strSql);
+	}
+	//20261203 GBM end
 	
 	return 1;
 }
@@ -15786,7 +15822,7 @@ int CRelayTableData::MakeConstructorTable(CString strPath)
 #ifndef ENGLISH_MODE
 				strFile.Format(L"%s\\(연동표)%s_%02d.xlsx", strPath, m_strPrjName, nLastFacp);
 #else
-				strFile.Format(L"%s\\(Linked Data)%s_%02d.xlsx", strPath, m_strPrjName, nLastFacp);
+				strFile.Format(L"%s\\(Linked_Data)%s_%02d.xlsx", strPath, m_strPrjName, nLastFacp);
 #endif
 				xls.SaveCopyAs(strFile);
 				xls.Close();
@@ -15855,7 +15891,7 @@ int CRelayTableData::MakeConstructorTable(CString strPath)
 #ifndef ENGLISH_MODE
 						strFile.Format(L"%s\\(연동표)%s_%02d.xlsx",strPath,m_strPrjName,nLastFacp);
 #else
-						strFile.Format(L"%s\\(Linked Data)%s_%02d.xlsx", strPath, m_strPrjName, nLastFacp);
+						strFile.Format(L"%s\\(Linked_Data)%s_%02d.xlsx", strPath, m_strPrjName, nLastFacp);
 #endif
 						xls.SaveCopyAs(strFile);
 						xls.Close();
@@ -16123,7 +16159,7 @@ int CRelayTableData::MakeConstructorTable(CString strPath)
 #ifndef ENGLISH_MODE
 	strFile.Format(L"%s\\(연동표)%s_%02d.xlsx", strPath, m_strPrjName, nFacp);
 #else
-	strFile.Format(L"%s\\(Linked Data)%s_%02d.xlsx", strPath, m_strPrjName, nFacp);
+	strFile.Format(L"%s\\(Linked_Data)%s_%02d.xlsx", strPath, m_strPrjName, nFacp);
 #endif
 	xls.SaveCopyAs(strFile);
 	xls.Close();

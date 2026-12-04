@@ -10,11 +10,19 @@
 
 IMPLEMENT_DYNAMIC(CDlgChildDelayOutput, CDialogEx)
 
+#ifndef ENGLISH_MODE
 CDlgChildDelayOutput::CDlgChildDelayOutput(CWnd* pParent /*=NULL*/)
 	: CDialogEx(IDD_DIALOG_DELAY_OUTPUT, pParent)
 {
 	m_pParent = nullptr;
 }
+#else
+CDlgChildDelayOutput::CDlgChildDelayOutput(CWnd* pParent /*=NULL*/)
+	: CDialogEx(IDD_DIALOG_DELAY_OUTPUT_EN, pParent)
+{
+	m_pParent = nullptr;
+}
+#endif
 
 CDlgChildDelayOutput::~CDlgChildDelayOutput()
 {
@@ -37,7 +45,7 @@ BOOL CDlgChildDelayOutput::CreateDlg(CWnd * pParent)
 #ifndef ENGLISH_MODE
 	return Create(IDD_DIALOG_DELAY_OUTPUT, pParent);
 #else
-	return Create(IDD_DIALOG_DELAY_OUTPUT, pParent);
+	return Create(IDD_DIALOG_DELAY_OUTPUT_EN, pParent);
 #endif
 }
 
@@ -83,4 +91,19 @@ BOOL CDlgChildDelayOutput::OnInitDialog()
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 				  // 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
+}
+
+
+BOOL CDlgChildDelayOutput::PreTranslateMessage(MSG* pMsg)
+{
+	// TODO: 여기에 특수화된 코드를 추가 및/또는 기본 클래스를 호출합니다.
+	if (pMsg->message == WM_KEYDOWN)
+	{
+		if ((pMsg->wParam == VK_RETURN) || (pMsg->wParam == VK_ESCAPE))
+		{
+			return TRUE;
+		}
+	}
+
+	return CDialogEx::PreTranslateMessage(pMsg);
 }

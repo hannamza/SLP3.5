@@ -14,7 +14,11 @@ public:
 
 // 대화 상자 데이터입니다.
 #ifdef AFX_DESIGN_TIME
+#ifndef ENGLISH_MODE
 	enum { IDD = IDD_DIALOG_DELAY_OUTPUT };
+#else
+	enum { IDD = IDD_DIALOG_DELAY_OUTPUT_EN };
+#endif
 #endif
 
 protected:
@@ -33,4 +37,5 @@ public:
 	void SetParentForMessage(CView* pParent);
 	afx_msg void OnBnClickedButtonAddDelayTime();
 	virtual BOOL OnInitDialog();
+	virtual BOOL PreTranslateMessage(MSG* pMsg);
 };

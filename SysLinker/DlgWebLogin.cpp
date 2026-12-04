@@ -20,8 +20,6 @@ UINT ThreadLoginProcess(LPVOID pParam)
 		dwl->m_strErr = dwl->MakeErrorMsg(nRet, nStatus);
 	}
 
-	dwl->m_pProgressBarDlg->PostMessage(WM_CLOSE);
-	SetEvent(dwl->m_hThreadHandle);
 
 	return 0;
 }
@@ -36,7 +34,6 @@ CDlgWebLogin::CDlgWebLogin(CWnd* pParent /*=NULL*/)
 	, m_strEditEmail(_T(""))
 	, m_strEditPassword(_T(""))
 {
-	m_pProgressBarDlg = nullptr;
 }
 #else
 CDlgWebLogin::CDlgWebLogin(CWnd* pParent /*=NULL*/)
@@ -165,23 +162,16 @@ void CDlgWebLogin::OnBnClickedOk()
 	}
 
 	// 로그인 유효성 검사
-	m_hThreadHandle = CreateEvent(NULL, FALSE, FALSE, NULL);
 #ifndef ENGLISH_MODE
 	CString strMsg = _T("로그인이 진행 중입니다.");
 #else
 	CString strMsg = _T("Login is in progress.");
 #endif
 	CProgressBarDlg dlg(strMsg);
-	m_pProgressBarDlg = &dlg;
 
-	CWinThread* pThread = AfxBeginThread((AFX_THREADPROC)ThreadLoginProcess, this);
-	dlg.DoModal();
-
-	DWORD dw = WaitForSingleObject(m_hThreadHandle, INFINITE);
-	if (dw != WAIT_OBJECT_0)
-	{
-		Log::Trace("스레드 대기 실패! dw : %d", dw);
-	}
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadLoginProcess, this))
+		return;
 
 	// 에러 메세지가 있으면 화면에 표시하고 리턴
 	if (!m_strErr.IsEmpty())
@@ -191,7 +181,6 @@ void CDlgWebLogin::OnBnClickedOk()
 		return;
 	}
 
-	m_pProgressBarDlg = nullptr;
 
 	CDialogEx::OnOK();
 }
