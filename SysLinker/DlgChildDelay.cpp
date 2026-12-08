@@ -205,6 +205,18 @@ void CDlgChildDelay::OnBnClickedButtonSave()
 		return;
 	}
 
+	// 최종적으로 저장 여부 확인
+	CString strConfirm = _T("");
+#ifndef ENGLISH_MODE
+	strConfirm = _T("그룹 정보를 저장합니다. 진행하시겠습니까?")
+#else
+	strConfirm = _T("Group information will be saved. Do you want to proceed?");
+#endif
+	if (AfxMessageBox(strConfirm, MB_YESNO | MB_ICONQUESTION) != IDYES)
+	{
+		return;
+	}
+
 	// 그룹이름, 조건을 적용
 	strcpy_s(pGi->groupName, CCommonFunc::WCharToChar(strGroupName.GetBuffer(0)));
 	pGi->meetConditonCount = nCondition;
@@ -233,6 +245,18 @@ void CDlgChildDelay::OnBnClickedButtonDel()
 #else
 		AfxMessageBox(_T("There is no group information to delete."));
 #endif
+		return;
+	}
+
+	// 최종적으로 삭제 여부 확인
+	CString strConfirm = _T("");
+#ifndef ENGLISH_MODE
+	strConfirm = _T("그룹 정보를 삭제합니다. 진행하시겠습니까?")
+#else
+	strConfirm = _T("Group information will be deleted. Do you want to proceed?");
+#endif
+	if (AfxMessageBox(strConfirm, MB_YESNO | MB_ICONQUESTION) != IDYES)
+	{
 		return;
 	}
 

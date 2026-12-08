@@ -218,7 +218,9 @@ int CXMakeLink::MakeLocStringIndex()
 
 			strUpper = pBuild->GetName();
 			strUpper.Trim();
+#ifndef ENGLISH_MODE
 			strUpper.MakeUpper();
+#endif
 			it = g_MapIdxBuild.find(strUpper);
 			if(it == g_MapIdxBuild.end())
 			{
@@ -250,7 +252,9 @@ int CXMakeLink::MakeLocStringIndex()
 
 				strUpper = pType->GetName();
 				strUpper.Trim();
+#ifndef ENGLISH_MODE
 				strUpper.MakeUpper();
+#endif
 				it = g_MapIdxBtype.find(strUpper);
 				if(it == g_MapIdxBtype.end())
 				{
@@ -275,7 +279,9 @@ int CXMakeLink::MakeLocStringIndex()
 						continue;
 					strUpper = pStair->GetName();
 					strUpper.Trim();
+#ifndef ENGLISH_MODE
 					strUpper.MakeUpper();
+#endif
 					it = g_MapIdxStair.find(strUpper);
 					if(it == g_MapIdxStair.end())
 					{
@@ -303,7 +309,9 @@ int CXMakeLink::MakeLocStringIndex()
 							continue;
 						strUpper = pFloor->GetName();
 						strUpper.Trim();
+#ifndef ENGLISH_MODE
 						strUpper.MakeUpper();
+#endif
 						// #ifdef _DEBUG
 						// 						if(strUpper.CompareNoCase(L"B1F") == 0)
 						// 							TRACE(L"\n");
@@ -335,7 +343,9 @@ int CXMakeLink::MakeLocStringIndex()
 								continue;
 							strUpper = pRoom->GetName();
 							strUpper.Trim();
+#ifndef ENGLISH_MODE
 							strUpper.MakeUpper();
+#endif
 
 							it = g_MapIdxRoom.find(strUpper);
 							if(it == g_MapIdxRoom.end())
@@ -396,7 +406,9 @@ int CXMakeLink::MakeLocStringIndex()
 
 			strUpper = pBuild->GetName();
 			strUpper.Trim();
+#ifndef ENGLISH_MODE
 			strUpper.MakeUpper();
+#endif
 			it = g_MapIdxBuild.find(strUpper);
 			if(it == g_MapIdxBuild.end())
 			{
@@ -421,7 +433,9 @@ int CXMakeLink::MakeLocStringIndex()
 
 				strUpper = pType->GetName();
 				strUpper.Trim();
+#ifndef ENGLISH_MODE
 				strUpper.MakeUpper();
+#endif
 				it = g_MapIdxBtype.find(strUpper);
 				if(it == g_MapIdxBtype.end())
 				{
@@ -446,7 +460,9 @@ int CXMakeLink::MakeLocStringIndex()
 						continue;
 					strUpper = pStair->GetName();
 					strUpper.Trim();
+#ifndef ENGLISH_MODE
 					strUpper.MakeUpper();
+#endif
 					it = g_MapIdxStair.find(strUpper);
 					if(it == g_MapIdxStair.end())
 					{
@@ -472,7 +488,9 @@ int CXMakeLink::MakeLocStringIndex()
 							continue;
 						strUpper = pFloor->GetName();
 						strUpper.Trim();
+#ifndef ENGLISH_MODE
 						strUpper.MakeUpper();
+#endif
 						// #ifdef _DEBUG
 						// 						if(strUpper.CompareNoCase(L"B1F") == 0)
 						// 							TRACE(L"\n");
@@ -504,7 +522,9 @@ int CXMakeLink::MakeLocStringIndex()
 								continue;
 							strUpper = pRoom->GetName();
 							strUpper.Trim();
+#ifndef ENGLISH_MODE
 							strUpper.MakeUpper();
+#endif
 							it = g_MapIdxRoom.find(strUpper);
 							if(it == g_MapIdxRoom.end())
 							{
@@ -1341,7 +1361,9 @@ int CXMakeLink::MakeLinkedBuild()
 
 		strUpper = strSrcBuild;
 		strUpper.Trim();
+#ifndef ENGLISH_MODE
 		strUpper.MakeUpper();
+#endif
 		// 연계 건물의 Source 건물의 Index를 찾는다.
 		it = g_MapIdxBuild.find(strUpper);
 		// 연계 건물의 Source 건물의 인덱스 확인
@@ -1367,7 +1389,9 @@ int CXMakeLink::MakeLinkedBuild()
 			if(strUpper.GetLength() <= 0)
 				continue; 
 			strUpper.Trim();
+#ifndef ENGLISH_MODE
 			strUpper.MakeUpper();
+#endif
 			it = g_MapIdxBuild.find(strUpper);
 			if(it == g_MapIdxBuild.end() || it->second <= 0 )
 				continue;

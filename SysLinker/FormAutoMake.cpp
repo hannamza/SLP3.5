@@ -981,7 +981,7 @@ int CFormAutoMake::DisplayList_XMake(HTREEITEM hItem)
 #endif
 		m_ctrlList.SetItemText(nIdx,1,pEm->GetEmName());//_T("출력/패턴이름"), LVCFMT_LEFT, 200);
 		m_ctrlList.SetItemText(nIdx,2,strIn);//_T("입력타입"), LVCFMT_LEFT, 150);
-		m_ctrlList.SetItemText(nIdx,3,strName);//_T("설비명"), LVCFMT_LEFT, 150);
+		m_ctrlList.SetItemText(nIdx,3,strEqName);//_T("설비명"), LVCFMT_LEFT, 150);
 		m_ctrlList.SetItemText(nIdx,4,L"");//_T("출력타입"), LVCFMT_LEFT, 150);
 		m_ctrlList.SetItemText(nIdx,5,L"");//_T("출력설명"), LVCFMT_LEFT, 150);
 		m_ctrlList.SetItemText(nIdx,6,pEm->GetEmAddr());

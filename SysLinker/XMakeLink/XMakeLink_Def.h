@@ -408,7 +408,7 @@ static TCHAR *g_pSzAllAlertEquip[] = {
 static TCHAR *g_pSzAllAlertEquip[] = {
 	L"Bell",
 	L"Strobe_Light",
-	L"V&S_Sign",
+	L"V_S_Sign",
 	nullptr
 };
 #endif
