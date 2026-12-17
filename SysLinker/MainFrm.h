@@ -169,6 +169,8 @@ public:
 	afx_msg void OnGetMinMaxInfo(MINMAXINFO* lpMMI);
 
 	afx_msg LRESULT OnInputTypeTreeSelUpdate(WPARAM wParam, LPARAM lParam);
+
+	void GetAutoInsertOutputTypeInfo();
 };
 
 

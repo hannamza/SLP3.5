@@ -208,7 +208,7 @@ void CDlgChildDelay::OnBnClickedButtonSave()
 	// 최종적으로 저장 여부 확인
 	CString strConfirm = _T("");
 #ifndef ENGLISH_MODE
-	strConfirm = _T("그룹 정보를 저장합니다. 진행하시겠습니까?")
+	strConfirm = _T("그룹 정보를 저장합니다. 진행하시겠습니까?");
 #else
 	strConfirm = _T("Group information will be saved. Do you want to proceed?");
 #endif
@@ -251,7 +251,7 @@ void CDlgChildDelay::OnBnClickedButtonDel()
 	// 최종적으로 삭제 여부 확인
 	CString strConfirm = _T("");
 #ifndef ENGLISH_MODE
-	strConfirm = _T("그룹 정보를 삭제합니다. 진행하시겠습니까?")
+	strConfirm = _T("그룹 정보를 삭제합니다. 진행하시겠습니까?");
 #else
 	strConfirm = _T("Group information will be deleted. Do you want to proceed?");
 #endif

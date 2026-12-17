@@ -54,6 +54,7 @@ using namespace Gdiplus;
 #include <memory>
 #include <vector>
 #include <map>
+#include <unordered_map>
 
 //20240129 GBM start - 추가 기능 헤더
 #define _CRTDBG_MAP_ALLOC
@@ -71,6 +72,7 @@ using namespace Gdiplus;
 #include "json.hpp"
 #include "WebConnManager.h"
 #include "WinCredManager.h"
+#include "AutoInsertOTManager.h"
 //20240129 GBM end
 
 // #ifdef _DEBUG
@@ -262,6 +264,7 @@ enum
 	CHK_NOUSE_OUTPUT,
 	CHK_INPUT_WITHOUT_OUTPUT,
 	CHK_GAS_VALVE_REDUNDANCY,
+	CHK_INCORRECT_OUTPUT,		// 출력 타입 자동 입력 대상
 	CHK_CNT,
 };
 
@@ -277,7 +280,8 @@ static CString g_strErrChkText[CHK_CNT] = {
 	L"연동 출력개수 초과",
 	L"사용되지 않는 출력",
 	L"출력없는 입력",
-	L"가스/밸브 중복 검사"
+	L"가스/밸브 중복 검사",
+	L"잘못된 출력타입"
 };
 #else
 static CString g_strErrChkText[CHK_CNT] = {
@@ -292,6 +296,7 @@ static CString g_strErrChkText[CHK_CNT] = {
 	L"UNUSED OUTPUT",
 	L"INPUT WITHOUT OUTPUT",
 	L"GAS AND VALVE REDUNDANCY CHECK",
+	L"INCORRECT OUTPUT TYPE"
 };
 #endif
 

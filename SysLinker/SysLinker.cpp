@@ -518,6 +518,7 @@ BOOL CSysLinkerApp::InitInstance()
 	//20240202 GBM end
 
 	CManualLinkManager::New();	//20250617 GBM - 수동 연동데이터 일괄 편집 기능
+	CAutoInsertOTManager::New();	//20261208 GBM - 출력타입 자동 입력 기능
 #ifndef _DEBUG
 	//20260126 GBM start - 여기서 로그인 창을 띄워서 계정 확인 후 계정 확인되면 진행, 그렇지 않으면 FALSE 리턴해서 종료, 디버그 모드일 때는 건너뜀
 	if (!WebServerLogin())
@@ -558,6 +559,7 @@ int CSysLinkerApp::ExitInstance()
 	CHelpMsgManager::Delete();
 	CWebConnManager::Delete();
 	CWinCredManager::Delete();
+	CAutoInsertOTManager::Delete();	//20261208 GBM - 출력 타입 자동 입력 기능
 	Log::Cleanup();
 
 	//_CrtDumpMemoryLeaks();
@@ -1734,6 +1736,11 @@ void CSysLinkerApp::OnHomeProjectNew()
 
 	//20240527 GBM end
 
+	//20261209 GBM start - 출력 타입 자동 입력 정보 로드 : 프로그램 실행 시 최초 한번 실행
+	CMainFrame* pFrame = (CMainFrame*)AfxGetMainWnd();
+	pFrame->GetAutoInsertOutputTypeInfo();	
+	//20261209 GBM end
+
 	CPropSheetNewProject psNewProject(L"New Project");
 	if (m_pFasSysData == nullptr)
 	{
@@ -1898,7 +1905,6 @@ void CSysLinkerApp::OnHomeProjectNew()
 
 	//20250804 GBM start - 도움말 파일 로드 : 프로그램 실행 시 최초 한번 실행 -> 20261127 GBM - 영문판은 도움말 기능을 사용하지 않음 (표종완 과장 의견)
 #ifndef ENGLISH_MODE
-	CMainFrame* pFrame = (CMainFrame*)AfxGetMainWnd();
 	pFrame->GetHelpMessage();
 #endif
 	//20250804 GBM end
@@ -2108,12 +2114,15 @@ void CSysLinkerApp::OnHomeProjectOpen()
 		dlg.DoModal();
 	}
 
+	CMainFrame* pFrame = (CMainFrame*)AfxGetMainWnd();
+
 	//20250804 GBM start - 도움말 파일 로드 : 프로그램 실행 시 최초 한번 실행 -> 20261127 GBM - 영문판은 도움말 기능을 사용하지 않음 (표종완 과장 의견)
 #ifndef ENGLISH_MODE
-	CMainFrame* pFrame = (CMainFrame*)AfxGetMainWnd();
 	pFrame->GetHelpMessage();
 #endif
 	//20250804 GBM end
+
+	pFrame->GetAutoInsertOutputTypeInfo();	//20261209 GBM - 출력 타입 자동 입력 정보 로드 : 프로그램 실행 시 최초 한번 실행
 }
 
 void CSysLinkerApp::OnHomeProjectSave()

@@ -125,6 +125,22 @@
 // 딜레이 타입 기본 값
 #define DEFAULT_DELAY_TIME		30
 
+// Output Content - Output Type Mapping 파일 이름
+#ifndef ENGLISH_MODE
+#define OCOT_MAPPING_FILE_NAME	_T("AutoInsertOutputList.xlsx")
+#else
+#define OCOT_MAPPING_FILE_NAME	_T("AutoInsertOutputList_en.xlsx")
+#endif
+
+// Output Content - Output Type Mapping sheet 이름
+#define EXCEL_SHEET_OCOT_MAPPING	_T("mapping")
+
+// Output Content - Output Type Mapping Exception sheet 이름
+#define EXCEL_SHEET_OCOT_MAPPING_EXCEPTION	_T("exception")
+
+// SLP4 폴더 내 Config 폴더명 정의
+#define CONFIG_FOLDER	_T("Config")
+
 // 수신기 타입
 enum {
 	UNDEFINED_FACP_TYPE = 0,
@@ -497,6 +513,44 @@ enum {
 	DET_DELAY			// Delay
 }DELAY_EQUIPMENT_TYPE;
 
+// Output Content - Output Type Mapping Excel Mapping Sheet 위치 정의
+namespace EXCEL_ENUM_OCOT_MAPPING_SHEET {
+	// Row
+	enum {
+		ROW_HEADER = 1,
+		ROW_LIST_START
+	}ROWS;
+
+	// Column
+	enum {
+		COLUMN_NUMBER = 1,
+		COLUMN_OUTPUT_CONTENT,
+		COLUMN_OUTPUT_TYPE,
+		COLUMN_COMPARE_TYPE
+	}COLUMNS;
+}
+
+// Output Content - Output Type Mapping Excel Exception Sheet 위치 정의
+namespace EXCEL_ENUM_OCOT_EXCEPTION_SHEET {
+	// Row
+	enum {
+		ROW_HEADER = 1,
+		ROW_LIST_START
+	}ROWS;
+
+	// Column
+	enum {
+		COLUMN_NUMBER = 1,
+		COLUMN_OUTPUT_CONTENT,
+		COLUMN_COMPARE_TYPE
+	}COLUMNS;
+}
+
+enum {
+	OMCT_EQUAL,
+	OMCT_INCLUDE
+}OCOT_MAPPING_COMPARE_TYPE;
+
 // GT1 추가 입력 타입 문자열 
 static const TCHAR* g_lpszEquipmentInputType[] = {
 	_T(""),						// 0 없음, 입력번호는 1베이스, 문자열은 0베이스	
@@ -780,5 +834,30 @@ typedef struct
 {
 	std::map<unsigned short, GROUP_INFO*> giMap;	//key: group 번호
 }GROUP_MAP_INFO;
+
+// unordered_map key값을 CString을 쓰기 위한 정의
+struct CStringHash
+{
+	std::size_t operator()(const CString& str) const noexcept
+	{
+#ifdef _WIN64
+		std::size_t hash = 14695981039346656037ULL;
+		const std::size_t prime = 1099511628211ULL;
+#else
+		std::size_t hash = 2166136261U;
+		const std::size_t prime = 16777619U;
+#endif
+
+		LPCTSTR pStr = str.GetString();
+
+		while (*pStr != _T('\0'))
+		{
+			hash ^= static_cast<std::size_t>(*pStr++);
+			hash *= prime;
+		}
+
+		return hash;
+	}
+};
 
 #pragma pack(pop)

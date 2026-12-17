@@ -663,6 +663,9 @@
     <ClInclude Include="DlgChildDelayOutput.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="..\SLP3.5Func\AutoInsertOTManager.h">
+      <Filter>SLP3.5Func</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="SysLinker.cpp">
@@ -1258,6 +1261,9 @@
     </ClCompile>
     <ClCompile Include="DlgChildDelayOutput.cpp">
       <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SLP3.5Func\AutoInsertOTManager.cpp">
+      <Filter>SLP3.5Func</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

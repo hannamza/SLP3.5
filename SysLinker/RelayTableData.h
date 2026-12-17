@@ -159,7 +159,7 @@ public:
 	BOOL GetChangeFlag() { return m_bChangeFlag; }
 	void SetPrjVersion(WORD wMajor, WORD wMinor) { m_dwPrjVersion = MAKELPARAM(wMinor, wMajor); m_wPrjMinorNum = wMinor; m_wPrjMajorNum = wMajor; }
 	int ProcessDeviceTableList(CWnd *pPrgTagetWnd = NULL);
-	int ProcessDeviceTable(CString strPath,int &nRelayIndex , int nAllCnt , int nAllStep, BOOL bEIInit, CWnd *pPrgTagetWnd = NULL);
+	int ProcessDeviceTable(CString strPath,int &nRelayIndex , int nAllCnt , int nAllStep, BOOL bEIInit, int& nAIOTCnt, CWnd *pPrgTagetWnd = NULL);
 	void VersionUp(BOOL bMajor = FALSE) { if (bMajor) { m_wPrjMajorNum++; m_wPrjMinorNum = 0; } else m_wPrjMinorNum++; }
 	//////////////////////////////////////////////////////////////////////////
 	// Add Data : 

@@ -115,7 +115,6 @@ UINT ThreadGetHelpMessageList(LPVOID pParam)
 			strMsg.Format(_T("Help Message List An error occurred while opening file [%s]."), strFile);
 #endif
 			GF_AddLog(strMsg);
-			strMsg.Format(_T("Help Message List An error occurred while opening file [%s]."), strFile);
 			Log::Trace("%s", CCommonFunc::WCharToChar(strMsg.GetBuffer(0)));
 		}
 
@@ -138,6 +137,58 @@ UINT ThreadGetHelpMessageList(LPVOID pParam)
 		Log::Trace("%s", CCommonFunc::WCharToChar(strMsg.GetBuffer(0)));
 	}
 
+
+	return 0;
+}
+
+UINT ThreadGetAutoInsertOutputTypeInfo(LPVOID pParam)
+{
+	CMainFrame* pMain = (CMainFrame*)pParam;
+	pMain->m_bThreadSucceeded = TRUE;
+	CString strOCOTListFilePath = _T("");
+	CString strFolder = _T("");
+	CString strFile = _T("");
+	std::vector<CString> fileVec;
+	BOOL bRet = FALSE;
+
+	strFolder.Format(_T("C:\\%s\\%s"), ROOT_FOLDER, CONFIG_FOLDER);
+	strFile.Format(_T("%s"), OCOT_MAPPING_FILE_NAME);
+	fileVec = CCommonFunc::GetFullPathFileListIntheFolder(strFolder, strFile);
+	strOCOTListFilePath.Format(_T("%s\\%s"), strFolder, strFile);
+	if (fileVec.size() > 0)
+	{
+		CExcelWrapper xls;
+		if (!xls.Open(strOCOTListFilePath))
+		{
+			pMain->m_bThreadSucceeded = FALSE;
+
+			CString strMsg = _T("");
+#ifndef ENGLISH_MODE
+			strMsg.Format(_T("출력 타입 자동 입력 정보 [%s] 파일을 열다가 오류가 발생했습니다."), strFile);
+#else
+			strMsg.Format(_T("An error occurred while opening the file for the output type automatic input information [%s]."), strFile);
+#endif
+			GF_AddLog(strMsg);
+			Log::Trace("%s", CCommonFunc::WCharToChar(strMsg.GetBuffer(0)));
+		}
+
+		CAutoInsertOTManager::Instance()->ParsingOCOTMappingFile(&xls);
+		CAutoInsertOTManager::Instance()->SetMappingDataLoaded(TRUE);
+		xls.Close();
+	}
+	else
+	{
+		pMain->m_bThreadSucceeded = FALSE;
+
+		CString strMsg = _T("");
+#ifndef ENGLISH_MODE
+		strMsg.Format(_T("출력 타입 자동 입력 정보 [%s] 파일이 없어서 적용하지 않습니다."), strFile);
+#else
+		strMsg.Format(_T("The automatic input information for output type[%s] will not be applied because the file does not exist."), strFile);
+#endif
+		GF_AddLog(strMsg);
+		Log::Trace("%s", CCommonFunc::WCharToChar(strMsg.GetBuffer(0)));
+	}
 
 	return 0;
 }
@@ -1270,21 +1321,35 @@ void CMainFrame::OnFacpCreateLink()
 
 			if (strUserInputPassword.Compare(strPassword) == 0)
 			{
-				AfxMessageBox(_T("관리자 모드가 인증되었습니다. 인증 ROM 파일 생성을 진행합니다."));
+#ifndef ENGLISH_MODE
+				AfxMessageBox(_T("관리자 모드가 인증되었습니다. 인증 ROM 파일 생성을 진행합니다."), MB_OK | MB_ICONINFORMATION);
 				GF_AddLog(L"관리자 모드가 인증되었습니다. 인증 ROM 파일 생성을 진행합니다.");
+#else
+				AfxMessageBox(_T("Administrator mode is authorized. Proceed to create a authorized ROM file."), MB_OK | MB_ICONINFORMATION);
+				GF_AddLog(L"Administrator mode is authorized. Proceed to create a authorized ROM file.");
+#endif
 				Log::Trace("Administrator mode is authorized. Proceed to create a authorized ROM file.");
 				CNewInfo::Instance()->m_gi.projectInfo.authorized = true;
 			}
 			else
 			{
-				AfxMessageBox(_T("잘못된 암호입니다."));
+#ifndef ENGLISH_MODE
+				AfxMessageBox(_T("잘못된 암호입니다."), MB_OK | MB_ICONERROR);
+#else
+				AfxMessageBox(_T("Incorrect password."), MB_OK | MB_ICONERROR);
+#endif
 				return;
 			}
 		}
 		else
 		{
-			AfxMessageBox(_T("일반 ROM 파일 생성을 진행합니다."));
+#ifndef ENGLISH_MODE
+			AfxMessageBox(_T("일반 ROM 파일 생성을 진행합니다."), MB_OK | MB_ICONINFORMATION);
 			GF_AddLog(L"일반 ROM 파일 생성을 진행합니다.");
+#else
+			AfxMessageBox(_T("Proceed with creating a unauthorized ROM file."), MB_OK | MB_ICONINFORMATION);
+			GF_AddLog(L"Proceed with creating a unauthorized ROM file.");
+#endif
 			Log::Trace("Proceed with creating a unauthorized ROM file.");
 		}
 
@@ -1810,7 +1875,15 @@ void CMainFrame::GetHelpMessage()
 #endif
 		Log::Trace("Loading of the help message list was successful.");
 	}
-
+	else
+	{
+#ifndef ENGLISH_MODE
+		GF_AddLog(L"도움말 메세지 리스트 로드에 실패했습니다.");
+#else
+		GF_AddLog(L"Failed to loaded the default equipment definition.");
+#endif
+		Log::Trace("Failed to loaded the default equipment definition.");
+	}
 }
 
 LRESULT CMainFrame::OnLogicEditCompleteMessage(WPARAM wParam, LPARAM lParam)
@@ -1881,4 +1954,45 @@ LRESULT CMainFrame::OnInputTypeTreeSelUpdate(WPARAM wParam, LPARAM lParam)
 	}
 
 	return 0;
+}
+
+void CMainFrame::GetAutoInsertOutputTypeInfo()
+{
+	// 이미 정보를 얻었다면 리턴
+	if (CAutoInsertOTManager::Instance()->GetMappingDataLoaded())
+	{
+		return;
+	}
+
+	m_bThreadSucceeded = FALSE;
+
+#ifndef ENGLISH_MODE
+	CString strMsg = _T("출력 타입 자동 입력 정보를 로드 중입니다. 잠시 기다려 주세요.");
+#else
+	CString strMsg = _T("Loading mapping information for output content and output types.Wait for a moment.");
+#endif
+	CProgressBarDlg dlg(strMsg);
+
+	// The progress dialog waits for the worker before returning to this handler.
+	if (!dlg.RunWorker(ThreadGetAutoInsertOutputTypeInfo, this))
+		return;
+
+	if (m_bThreadSucceeded)
+	{
+#ifndef ENGLISH_MODE
+		GF_AddLog(L"출력 타입 자동 입력 정보 로드에 성공했습니다.");
+#else
+		GF_AddLog(L"Successfully loaded the automatic input information for the output type.");
+#endif
+		Log::Trace("Successfully loaded the automatic input information for the output type.");
+	}
+	else
+	{
+#ifndef ENGLISH_MODE
+		GF_AddLog(L"출력 타입 자동 입력 정보 로드에 실패했습니다.");
+#else
+		GF_AddLog(L"Failed to load the automatic input information for the output type.");
+#endif
+		Log::Trace("Failed to load the automatic input information for the output type.");
+	}
 }

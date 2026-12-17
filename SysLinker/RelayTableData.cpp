@@ -844,12 +844,14 @@ int CRelayTableData::ProcessDeviceTableList(CWnd *pPrgTagetWnd/* = NULL*/)
 
 	SetNewEquipmentTypeAdded(FALSE);
 
+	int nAIOTCnt = 0;
+
 	while (pos)
 	{
 		strPath = m_strFileNameList.GetNext(pos);
 		if (strPath.GetLength() <= 0)
 			continue; 
-		ProcessDeviceTable(strPath, nRelayIdx, nCnt,i , bEIInit, pPrgTagetWnd);
+		ProcessDeviceTable(strPath, nRelayIdx, nCnt,i , bEIInit, nAIOTCnt, pPrgTagetWnd);
 		i++;
 		//SendProgressStep(pPrgTagetWnd, PROG_RESULT_STEP, nCnt, i,0,0);
 		SendProgStep(pPrgTagetWnd, PROG_RESULT_DETAIL_COMPLETE, 0, 0);
@@ -873,6 +875,20 @@ int CRelayTableData::ProcessDeviceTableList(CWnd *pPrgTagetWnd/* = NULL*/)
 	//SendProgressStep(pPrgTagetWnd, PROG_RESULT_FINISH, nCnt, nCnt,0,0);
 
 	//PostMessage()
+
+	// 출력 타입 자동 입력 기능 동작 횟수
+	if (nAIOTCnt > 0)
+	{
+		CString strMsg = _T("");
+#ifndef ENGLISH_MODE
+		strMsg.Format(_T("출력 타입 자동 입력 기능으로 총 %d개의 오류를 보정했습니다."), nAIOTCnt);
+#else
+		strMsg.Format(_T("A total of %d errors were corrected using the automatic output type entry feature."), nAIOTCnt);
+#endif
+		GF_AddLog(strMsg);
+		Log::Trace("%s", CCommonFunc::WCharToChar(strMsg.GetBuffer(0)));
+	}
+
 	return 1;
 }
 
@@ -924,7 +940,7 @@ int CRelayTableData::ProcessDeviceTableList(CWnd *pPrgTagetWnd/* = NULL*/)
 
 
 
-int CRelayTableData::ProcessDeviceTable(CString strPath, int &nRelayIndex, int nAllCnt, int nAllStep, BOOL bEIInit, CWnd *pPrgTagetWnd /*= NULL*/)
+int CRelayTableData::ProcessDeviceTable(CString strPath, int &nRelayIndex, int nAllCnt, int nAllStep, BOOL bEIInit, int& nAIOTCnt, CWnd *pPrgTagetWnd /*= NULL*/)
 {
 	CExcelWrapper xls;
 	CString strValue , strKey , strIDKey,strLocKey;
@@ -1316,6 +1332,9 @@ int CRelayTableData::ProcessDeviceTable(CString strPath, int &nRelayIndex, int n
 				// 13		출력내용
 				for (x = 4; x < 256 + 4; x++)
 				{
+					//20261209 GBM start - 출력 타입 자동 입력 기능용 플래그
+					BOOL bEmptyOutputType = FALSE;
+					//20261209 GBM end
 
 					// row 4, 
 					// 중계기번호
@@ -1362,11 +1381,6 @@ int CRelayTableData::ProcessDeviceTable(CString strPath, int &nRelayIndex, int n
 					// 					if (strOutput.GetLength() <= 0)
 // 						continue;
 #if _TEST_REM_
-#ifdef _DEBUG
-					if(nCNum == 3 && nUNum == 4)
-						TRACE(L"");
-
-#endif
 					pEqOutput = FindEquipData(strOutput, ET_OUTPUTTYPE);
 					if (strOutput != L"")
 					{
@@ -1374,6 +1388,10 @@ int CRelayTableData::ProcessDeviceTable(CString strPath, int &nRelayIndex, int n
 							pEqOutput = AddNewEquip(strOutput, ET_OUTPUTTYPE);
 						if (pEqOutput != nullptr)
 							pEqOutput->SetEquipName(strOutput);
+					}
+					else
+					{
+						bEmptyOutputType = TRUE;	// 출력 타입이 없으면 출력 타입 자동 입력 대상
 					}
 #endif
 
@@ -1461,6 +1479,90 @@ int CRelayTableData::ProcessDeviceTable(CString strPath, int &nRelayIndex, int n
 							pEqOutContents = AddNewEquip(strOutDesc, ET_OUTCONTENTS);
 						if (pEqOutContents != nullptr)
 							pEqOutContents->SetEquipName(strOutDesc);
+
+						//20261209 GBM start - 출력 타입 자동 입력 기능
+						
+						//출력 타입 자동 입력 기능 정보가 로드되었을 경우만 기능
+						if (CAutoInsertOTManager::Instance()->GetMappingDataLoaded())
+						{
+							CString strMsg = _T("");
+
+							// 회로 번호
+							CString strCircuit = _T("");
+							strCircuit.Format(_T("%02d%02d-%d%03d"), nFNum, nUNum, nCNum, nDNum);
+
+							// 출력 타입이 비어있는 경우
+
+							if (bEmptyOutputType)
+							{
+								// 출력 타입 자동 입력 예외에 해당하는 지 판단
+								if (!CAutoInsertOTManager::Instance()->CheckAutoInsertOutputTypeException(strOutDesc))
+								{
+									// 출력 타입이 비어있고 출력 타입 자동 입력 예외 대상이 아닌 경우
+									auto ret = CAutoInsertOTManager::Instance()->CheckAutoInsertOutputType(strOutDesc);
+
+									// 출력 타입이 비어있고 출력 타입 자동 입력 대상인데 리스트에서 매핑되어 출력 타입을 자동 입력할 경우
+									if (ret.first == TRUE)
+									{
+										strOutput = ret.second;
+
+										pEqOutput = FindEquipData(strOutput, ET_OUTPUTTYPE);
+										if (pEqOutput == nullptr)
+											pEqOutput = AddNewEquip(strOutput, ET_OUTPUTTYPE);
+#ifndef ENGLISH_MODE
+										strMsg.Format(_T("[%s] 출력 내용(%s)이 있으나 출력 타입이 없어서 출력 타입 자동 입력 기능에 의해 출력 타입(%s)이 자동으로 추가되었습니다."), strCircuit, strOutDesc, strOutput);
+#else
+										strMsg.Format(_T("[%s] Output content(%s) was present, but no output type was specified; therefore, the output type(%s) has been automatically added by the automatic output type insertion feature."), strCircuit, strOutDesc, strOutput);
+#endif
+
+										nAIOTCnt++;		// 출력 타입 자동 입력 총 개수 누적
+									}
+									// 출력 타입이 비어있고 출력 타입 자동 입력 대상인데 리스트에서 매핑되지 못해서 출력 타입을 자동 입력할 수 없는 경우
+									else
+									{
+#ifndef ENGLISH_MODE
+										strMsg.Format(_T("[%s] 출력 내용(%s)이 있으나 출력 타입이 없어서 출력 타입 자동 입력 기능 대상인데 리스트에 없어서 출력 타입을 자동으로 추가할 수 없습니다."), strCircuit, strOutDesc);
+#else
+										strMsg.Format(_T("[%s] Although there is output content (%s), no output type is specified; while this qualifies for the automatic output type insertion feature, it is not in the list, so the output type cannot be added automatically."), strCircuit, strOutDesc);
+#endif
+									}
+								}
+								else
+								{
+									// 출력 타입이 비어있고 출력 내용이 출력 타입이 비어있어야 정상인 경우
+#ifndef ENGLISH_MODE
+									strMsg.Format(_T("[%s] 출력 내용(%s)이 출력 타입 자동 입력 기능의 예외라서 출력 타입이 비어있지만 자동으로 입력하지 않습니다."), strCircuit, strOutDesc);
+#else
+									strMsg.Format(_T("[%s] The output content (%s) is an exception to the automatic output type entry feature; therefore, the output type remains empty and will not be filled in automatically."), strCircuit, strOutDesc);
+#endif
+								}
+							}
+							else
+							{
+								// 출력 타입 자동 입력 예외에 해당하는 지 판단
+								if (CAutoInsertOTManager::Instance()->CheckAutoInsertOutputTypeException(strOutDesc))
+								{
+									// 출력 타입이 비어야 정상인데 출력 타입이 입력된 경우
+#ifndef ENGLISH_MODE
+									strMsg.Format(_T("[%s] 출력 타입 자동 입력 기능의 예외 출력 내용(%s)임에도 출력 타입(%s)이 입력되어 있어서 출력 타입을 자동으로 삭제합니다."), strCircuit, strOutDesc, strOutput);
+#else
+									strMsg.Format(_T("[%s] Although the output content (%s) is an exception to the automatic output type assignment feature, an output type (%s) has been specified; therefore, the output type will be automatically removed."), strCircuit, strOutDesc, strOutput);
+#endif
+									strOutput = _T("");
+									pEqOutput = nullptr;
+
+									nAIOTCnt++;		// 출력 타입 자동 입력 총 개수 누적
+								}
+							}
+
+							if (!strMsg.IsEmpty())
+							{
+								GF_AddLog(strMsg);
+								Log::Trace("%s", CCommonFunc::WCharToChar(strMsg.GetBuffer(0)));
+							}
+						}
+
+						//20261209 GBM end
 					}
 #endif
 					if(m_spUserAddPattern)
@@ -1469,9 +1571,6 @@ int CRelayTableData::ProcessDeviceTable(CString strPath, int &nRelayIndex, int n
 					// 건물 ,종류, 계단 , 층 , 실
 					pLocation = AddNewLocation(strBuild,strBtype,strStair,strFloor,strRoom);
 #endif
-
-					if (nFNum == 0 && nUNum == 2 && nCNum == 2 && nDNum == 28)
-						TRACE(_T(""));
 					nRelayIndex++;
 #if 1
 					AddSystemDeviceDataByNum(nFNum, nUNum, nCNum, nDNum

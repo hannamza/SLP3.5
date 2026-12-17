@@ -311,7 +311,11 @@ MANUAL_COPY_INFO CManualLinkManager::GetEmergencyInfo(CDataLinked* pDataLinked)
 			else
 				strName = pDataEmBc->GetEmName() + '(' + pDataEmBc->GetEmAddr() + ')';
 			strContactType = g_szLinkTypeString[LK_TYPE_EMERGENCY];
+#ifndef ENGLISH_MODE
 			strContactType += L"- 이름(주소)";
+#else
+			strContactType += L"- NAME(ADDRESS)";
+#endif
 
 			mci.strFullName = strName;
 			mci.strContactType = strContactType;

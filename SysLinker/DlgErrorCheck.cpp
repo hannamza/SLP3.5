@@ -134,7 +134,8 @@ void CDlgErrorCheck::StartErrorCheck(int nCheckType,CWnd * pTargetWnd)
 	//20251210 GBM end
 
 	GetDlgItem(IDC_BTN_VIEW)->EnableWindow(FALSE);
-	AfxBeginThread((AFX_THREADPROC)Thread_CheckProc,(LPVOID)this);
+
+	AfxBeginThread((AFX_THREADPROC)Thread_CheckProc, (LPVOID)this);
 }
 
 void CDlgErrorCheck::OnSize(UINT nType,int cx,int cy)
@@ -221,7 +222,7 @@ void CDlgErrorCheck::OnBnClickedBtnView()
 			strDesc = pData->strDesc;
 			break;
 		case CHK_LEVEL_DUP:
-			strErr = L"ERROR";
+			strErr = L"WARNING";
 			strType = g_strErrChkText[pData->btType];
 			strDesc = pData->strDesc;
 			break;
@@ -251,6 +252,11 @@ void CDlgErrorCheck::OnBnClickedBtnView()
 			strDesc = pData->strDesc;
 			break;
 		case CHK_GAS_VALVE_REDUNDANCY:
+			strErr = L"ERROR";
+			strType = g_strErrChkText[pData->btType];
+			strDesc = pData->strDesc;
+			break;
+		case CHK_INCORRECT_OUTPUT:
 			strErr = L"ERROR";
 			strType = g_strErrChkText[pData->btType];
 			strDesc = pData->strDesc;
@@ -734,6 +740,54 @@ int CDlgErrorCheck::ProcErrorCheck()
 		// 20251209 GBM end
 		//
 
+		//20261210 GBM start - 출력 타입 자동 입력 대상 중 출력 타입이 없는 경우 체크
+
+		//기준이 출력 내용이기 때문에 출력 내용이 있는 경우만 체크
+		if (pDev->GetEqOutContents() != nullptr)
+		{
+			//출력 타입 자동 입력 기능 정보가 로드되었을 경우만 기능
+			if (CAutoInsertOTManager::Instance()->GetMappingDataLoaded())
+			{
+				CString strOutputContent = pDev->GetOutContentsName();
+
+				// 출력 타입이 없는 경우 출력 타입 자동 입력 대상인지를 체크
+				if (pDev->GetEqOutput() == nullptr)
+				{
+					// 여기서는 오류만 판단하므로 출력 타입이 없는 경우 출력 타입 자동 입력 예외를 체크할 필요가 없음
+					auto ret = CAutoInsertOTManager::Instance()->CheckAutoInsertOutputType(strOutputContent);
+					if (ret.first == TRUE)
+					{
+#ifndef ENGLISH_MODE
+						strDesc.Format(L"출력이름:\"%s\" 출력 내용(%s)은 출력 타입(%s)이 설정되어야 하는데 설정되어 있지 않습니다."
+							, pDev->GetOutputFullName(), strOutputContent, ret.second);
+#else
+						strDesc.Format(L"Output Name:\"%s\" The output content (%s) requires an output type (%s) to be set, but it has not been set."
+							, pDev->GetOutputFullName(), strOutputContent, ret.second);
+#endif
+						InsertErrorList(CHK_INCORRECT_OUTPUT, 0, pDev, strDesc);
+					}
+				}
+				// 출력 타입이 있는 경우 출력 타입 자동 입력 대상 예외인지를 체크
+				else
+				{
+					if (CAutoInsertOTManager::Instance()->CheckAutoInsertOutputTypeException(strOutputContent))
+					{
+						CString strOutputType = pDev->GetEqOutput()->GetEquipName();
+#ifndef ENGLISH_MODE
+						strDesc.Format(L"출력이름:\"%s\" 출력 내용(%s)은 출력 타입이 없어야 하지만 출력 타입(%s)이 설정되어 있습니다."
+							, pDev->GetOutputFullName(), strOutputContent, strOutputType);
+#else
+						strDesc.Format(L"Output Name:\"%s\" The output content(%s) should not have an output type, but an output type(%s) is set."
+							, pDev->GetOutputFullName(), strOutputContent, strOutputType);
+#endif
+						InsertErrorList(CHK_INCORRECT_OUTPUT, 0, pDev, strDesc);
+					}
+				}
+
+			}
+		}
+		//20261210 GBM end
+
 		if (m_nCheckType != ERR_CHECK_SIMPLE) // 연동데이터 생성에는 오류검사 자체를 진행하지 않고, 롬파일 생성일 경우 아래 행정을 하지 않음
 			continue;
 
@@ -754,7 +808,7 @@ int CDlgErrorCheck::ProcErrorCheck()
 		CString strFacpType;
 		if (nFacpType == GT1)
 		{
-			nLimit = 80;
+			nLimit = MAX_LCD_TEXT_LENGTH_GT1;
 #ifndef ENGLISH_MODE
 			strFacpType = _T("[GT1 수신기]");
 #else
@@ -763,7 +817,7 @@ int CDlgErrorCheck::ProcErrorCheck()
 		}
 		else
 		{
-			nLimit = 40;
+			nLimit = MAX_LCD_TEXT_LENGTH_F3;
 #ifndef ENGLISH_MODE
 			strFacpType = _T("[F3 수신기]");
 #else
@@ -802,14 +856,21 @@ int CDlgErrorCheck::ProcErrorCheck()
 		if(pIn)
 		{
 			nInType = pIn->GetEquipID();
+			//20261211 GBM - "화재"인 입력 타입 주석 수정 및 조건 추가 : GFSM과 같은 화재 기준
 			if(nInType == 1 // 자탐감지기
 				|| nInType == 2 // A교차감지기
 				|| nInType == 3 // B교차감지기
 				|| nInType == 4 // 일반감지기
+				|| nInType == 5 // 화재용접점
 				|| nInType == 6 // 열식아나로그
 				|| nInType == 7 // 연식아나로그
-				|| nInType == 8 // 열식주소형
-				|| nInType == 9 // 연식주소형
+				|| nInType == 8 // 주소형
+				|| nInType == 9 // 발신기화재
+				|| nInType == 16// AN열식교차A
+				|| nInType == 17// AN열식교차B
+				|| nInType == 18// AN연식교차A
+				|| nInType == 19// AN연식교차B
+				|| nInType == 21// 광센서감지기
 				)
 			{
 				if(GetContactNRelayCount(pDev,nRCnt,nCCnt) == FALSE)
@@ -952,8 +1013,8 @@ int CDlgErrorCheck::ProcErrorCheck()
 	delete pDBUtil;
 	pDBUtil = nullptr;
 
-	if(m_pNotifyWnd && m_pNotifyWnd->GetSafeHwnd())
-		m_pNotifyWnd->SendMessage(UWM_ERRORCHECK_NOTIFY,(WPARAM)m_nCheckType,m_nErrorCnt);
+	if (m_pNotifyWnd && m_pNotifyWnd->GetSafeHwnd())
+		m_pNotifyWnd->SendMessage(UWM_ERRORCHECK_NOTIFY, (WPARAM)m_nCheckType, m_nErrorCnt);
 
 	delete[] nCountList;	//20251211 GBM - 동적할당 해제
 
@@ -1070,7 +1131,12 @@ void CDlgErrorCheck::OnNMDblclkListReport(NMHDR *pNMHDR,LRESULT *pResult)
 	{
 		AfxGetMainWnd()->SendMessage(UWM_VIEWFORM_RELAY, SE_RELAY, (LPARAM)pData->lpData);
 	}
-	break;
+		break;
+	case CHK_INCORRECT_OUTPUT:
+	{
+		AfxGetMainWnd()->SendMessage(UWM_VIEWFORM_RELAY, SE_RELAY, (LPARAM)pData->lpData);
+	}
+		break;
 	default:
 		return;
 	}
@@ -1147,6 +1213,12 @@ void CDlgErrorCheck::InsertErrorList(BYTE btType,int nErrorCnt,LPVOID lpData,CSt
 		m_nWarningCnt ++;
 		break;
 	case CHK_GAS_VALVE_REDUNDANCY:
+		strErr = L"ERROR";
+		strType = g_strErrChkText[btType];
+		pErr->btError = 1;
+		m_nErrorCnt++;
+		break;
+	case CHK_INCORRECT_OUTPUT:
 		strErr = L"ERROR";
 		strType = g_strErrChkText[btType];
 		pErr->btError = 1;

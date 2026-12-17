@@ -1028,6 +1028,7 @@
     <ClInclude Include="..\Common\XList\XListCtrl.h" />
     <ClInclude Include="..\Common\XList\XTrace.h" />
     <ClInclude Include="..\Include\Common_def.h" />
+    <ClInclude Include="..\SLP3.5Func\AutoInsertOTManager.h" />
     <ClInclude Include="..\SLP3.5Func\CommonFunc.h" />
     <ClInclude Include="..\SLP3.5Func\CsvBulkWriter.h" />
     <ClInclude Include="..\SLP3.5Func\Defines.h" />
@@ -1363,6 +1364,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release_ENG|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='UniCode_Debug|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="..\SLP3.5Func\AutoInsertOTManager.cpp" />
     <ClCompile Include="..\SLP3.5Func\CommonFunc.cpp" />
     <ClCompile Include="..\SLP3.5Func\CsvBulkWriter.cpp" />
     <ClCompile Include="..\SLP3.5Func\HelpMsgManager.cpp" />
